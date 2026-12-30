@@ -1,0 +1,7 @@
+'Charge.Unbounded.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.Spacing.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.Spacing.positive_setup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.center_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.box_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.precise_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Charge.Unbounded.tight_box_cost' depends on axioms: [propext, Classical.choice, Quot.sound]

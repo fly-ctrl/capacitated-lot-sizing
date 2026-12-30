@@ -1,0 +1,267 @@
+\major{Verification and computational evidence}{Verification}\label{s:eval}
+
+\subsection{Independent checks}
+
+We used three types of small-instance oracle. First, on an integer grid
+one can enumerate every production quantity for each predecessor stock.
+Integer recovery from \eqref{e:j} already shows the sufficiency of this
+grid for WW data. A second argument, independent of that formula,
+gives a continuous oracle. Fix batch permissions $j_i$. With cumulative
+production $Y_i$ the constraints at a prescribed terminal stock $b$ are
+\[
+ R_i\le Y_i\le R_i+H_i,\quad
+ 0\le Y_i-Y_{i-1}\le j_i q,\quad Y_0=0,\quad Y_t=R_t+b .
+\]
+For fixed permissions the remaining objective is linear on a bounded
+polytope. At a vertex, connect successive variables on every tight
+difference constraint. Each component must contain a fixed endpoint or
+a tight individual bound, since otherwise one can translate it slightly
+in either direction. Each coordinate is therefore some finite anchor
+$0,R_i,R_i+H_i,R_t+b$ plus an integral multiple of $q$ of magnitude
+at most $m_\Sigma q$. A shortest-path table on these coordinates with
+actual ceiling fees contains an optimum, since unnecessary permissions
+can be removed. This provides an exact rational test independent of the
+threshold rule. The oracle can be expensive for large binary multiplicities.
+
+Third, Proposition~\ref{p:regen} yields two independent implementations
+of the permission-count computation, a counted price tree over exact
+rationals and an integer version with off-line price ranks and a Fenwick
+tree. A separate single-batch baseline also uses regeneration. The integer
+version of Proposition~\ref{p:regen} agrees with the mixed solver on all
+$1{,}695{,}481$ small WW instances in Table~\ref{tab:test}. A supplementary
+suite of $7{,}212$ cases checked $58{,}792$ reachable prefix bills and
+included $4{,}968$ vertex comparisons. In 366 cases the algorithms
+returned different valid optimal plans. Equality of production vectors
+would have been an incorrect acceptance criterion.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\smallrow{Driver and checks}&\smallrow{Instances}&\smallrow{State values}\\
+\midrule
+WW, exact production table &1,695,481&25,250,517\\
+\quad of which also compared with packed blocks &289,832&2,756,639\\
+Narrow prices, arbitrary nondecreasing totals &120,000&7,518,823\\
+General constrained clock &1,799,617&51,433,704\\
+Short clock with separate block implementation &5,018,502&50,842,776\\
+\bottomrule
+\end{tabular}
+\caption{Deterministic C++ test drivers with assertions enabled.
+A state value is one stock or clock argument at one step, according to
+the individual driver. Counts overlap. The reduced sanitizer runs and
+independent checks below are separate.}
+\label{tab:test}
+\end{table}
+
+Table~\ref{tab:test} reports finite comparisons. A second implementation
+of the mixed algorithm uses exact rational arithmetic and the changing
+global tree of \Sect{s:meld}. It independently checked 22,931 terminal
+plans, 152,408 prefix values and 720 operations on tied keys. Its tests
+include two crossing locations $1/N,1/(N+1)$ for $N=2^{211}-1$ and a
+batch limit $2^{4096}+503$. Other independent checks compare stock
+curves on open intervals and at jumps, enumerate closure patterns, test
+the reductions and reject altered certificates. These include 672
+full paired instances near the small-warehouse boxes, 2,846 further
+tests across the frame including tied coordinates, and 6,504
+optimizations testing the unbounded-warehouse box formula and its
+perturbation bounds. Selected drivers were run with address and
+undefined-behavior sanitizers. None of these finite comparisons proves
+a universal bound.
+
+For high-range testing, take demands and $q$ on a coarse grid.
+Optimal recovery stays on that grid even with off-grid ceilings.
+If $D_i\ge H_{i-1}$, raising demand by $Lq$ and the batch limit by
+$L$ forces $u_i\ge Lq$. Subtracting $Lq$ gives a bijection to the
+original plans, with bill difference $L(qp_i+f_i)$. Small grid tables
+thus checked 88,996 prefixes on 8,192 instances, of which 5,665
+had bills exceeding the signed 64-bit range.
+
+\subsection{Timing and peak memory}
+
+C++20 builds used Apple Clang 21.0.0 at optimization level 3, assertions
+disabled, on arm64 macOS 26.5. Lot-sizing bills use signed 128-bit
+arithmetic and clock rewards use signed 64-bit arithmetic. The code uses
+machine division. These timings do not measure the floor-free model.
+
+In each of five rounds with fixed input seed 12289 we shuffled the
+method and input combinations. Each method ran in a separate process.
+The timed call includes solver construction, any internal input checks,
+all prefix answers and recovery. It includes price certificates only for
+methods that emit them. Generation, independent validation, checksums and
+formatting are excluded. We record the process peak resident set just
+after the call. It includes the input and allocator effects. Time and
+memory medians are taken separately.
+
+There were 765 lot-sizing and 1,330 clock processes in these runs.
+For sensitivity to inputs we also ran 12 family-size pairs with 12 seeds
+each and three shuffled repetitions, yielding 1,116 more processes.
+For each seed we divided the two medians on that same input before
+summarizing ratios across seeds. The resulting ranges are empirical.
+There was no CPU pinning or frequency control. The supplement gives
+the generators, raw times, summary tables and code for all 3,211 runs.
+
+The bounded integer solver for \eqref{e:objective} uses the trie from
+\Sect{s:bits}. In this implementation $n\le10^6$, $q,f_i,p_i,h_i,m_i$
+are nonnegative integers at most $10^9$ with $q>0$, $S\le10^9$ and
+$D_i,H_i,qm_\Sigma\le10^{15}$. A nonbinding finite bound stands for
+unlimited storage. The rational solver has a different numerical contract.
+Table~\ref{tab:speed} times only the C++ implementations. The grid
+baseline uses the same cutoff lemma and fills each feasible stock cell
+once per period after a binary search on the old table. It is a competitive
+implementation for small integer domains. The enumeration oracle is
+reserved for validation.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrlrr@{}}
+\toprule
+&\multicolumn{2}{c}{\smallrow{General mixed solver}}&&
+\multicolumn{2}{c}{\smallrow{Comparison}}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-6}
+Family & Seconds & MiB & Method & Seconds & MiB\\
+\midrule
+\input{measurements}\\
+\bottomrule
+\end{tabular}
+\caption{Medians over five runs at one million periods. Blank family
+cells continue the preceding comparison. Dashes indicate that only
+the mixed solver was measured for that family at this size. Smaller
+runs and the ranges of the measurements are in the supplement.}
+\label{tab:speed}
+\end{table}
+
+\paragraph{Interpretation.}
+The \textit{unbounded} family has random demands in $[0,q]$, random
+charges and nonbinding stock limits. The \textit{warehouse} family uses
+limits up to $7q$ with occasional larger demands. The \textit{stack}
+case postpones all demand until the last period, forcing many row
+folds at once. The \textit{var} and \textit{bulk} cases vary the number
+of batches, up to 7 and $10^7$, respectively. The \textit{shelf} case
+has storage $\lfloor q/2\rfloor$. In \textit{fan} and \textit{prices},
+storage is $q-1$ with growing fees. In \textit{tiny} and \textit{buffer},
+the grid has at most 5 and 128 stock cells. The grid is fast on these
+small domains. Packed blocks help on \textit{shelf} yet lose to the
+mixed solver on \textit{fan}, where the block count reaches 500,000.
+
+At 2,048 periods, interval and mixed times (ms) were 107.34 and
+1.13 on \emph{unbounded}, 0.318 and 0.410 on \emph{shelf}. Across
+seeds the interval-to-mixed ratios ranged from 93.83 to 97.17 and
+from 0.76 to 0.81, respectively. Short feasible suffixes favor
+regeneration. Submillisecond times include allocation and call costs.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\smallrow{Input}&\smallrow{Method}&\smallrow{Time (ms)}&
+\smallrow{Peak (MiB)}&\smallrow{Prices}\\
+\midrule
+Triangle, 65,536 & Persistent AVL & 477.380 & 219.00 & ---\\
+& Atomic, no prices & 6.770 & 13.28 & ---\\
+& Atomic, with prices & 7.031 & 15.80 & 65,536\\
+\midrule
+Mix, 1,000,000 & Sequential list &101.592 &43.47 & ---\\
+& Atomic, no prices &174.707 &81.72 & ---\\
+& Atomic, with prices &287.950 &127.20 &918,969\\
+\bottomrule
+\end{tabular}
+\caption{Clock examples with different winners. All methods in a group
+compute the same optimal values and recover a plan. The last row of
+each group also returns interval prices, retaining separate histories.}
+\label{tab:clock}
+\end{table}
+
+Table~\ref{tab:clock} contrasts two clock inputs. In the triangular
+construction of \Sect{s:space}, instrumentation counted
+2,147,516,416 logical positive jumps, 2,064,372 distinct live nodes under
+the final jump root and 2,326,509 across both persistent roots. This
+input deliberately stresses persistence. The large timing difference
+on it is specific to that representation and input. For matched
+outputs compare the two rows without prices. With random replenishment
+and width $64q+143$ the list had at most 111 live positions and was
+faster. At 131,072 periods its median time ratio to the atomic method
+without prices over the 12 seeds was 0.553. The implementation with
+prices also changes the treatment of coincident positions, so the time
+difference does not isolate certificate construction. There are no
+industrial traces in these comparisons.
+
+\subsection{What was formally checked}
+
+The Lean~4 proofs use actual production bills including partial batches.
+In the \texttt{Charge.WW} namespace, \texttt{Series.optimized} works
+with a cumulative function and \texttt{Finite.optimal} with ordered
+finite lists of affine marks. The latter locates the first strict excess, splits or fills a deficit,
+folds, clips and injects the delayed slope. It performs $\cn{D/q}+1$
+one-batch lifts of the mass strictly below $D$, debiting its cost and
+combining ties. Only the two boundary keys can increase length after
+coalescing. The resulting state after $n$ live periods has at most
+$13n$ marks and decisions. This bounds mathematical list sizes only.
+
+A second proof, \texttt{DirectRun.optimal}, permits a different row
+layout at each step. A row can be split once and its two parts moved
+by their full quotients. Their debit and cumulative function agree
+with the repeated lifts. Every live prefix admits such layouts. Finding
+the nonempty rows efficiently is a separate data structure problem.
+
+The supplement maps 102 groups to 307 declarations. Kernel replay covers
+62 modules including the import entry point. Table~\ref{tab:scope}
+lists examples. The proof leaves the integrated fast tree, machine
+arithmetic, full asymptotics, Ben-Or's theorem and the hardness of
+\textsc{Subset Sum} outside the kernel. The related Lean project
+\cite{formal} concerns a different model.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}@{}}
+\toprule
+\smallrow{Claim} & \smallrow{Examples of Lean modules}
+ & \smallrow{Limit of the inference}\\
+\midrule
+Continuous optimum and recovery &
+\texttt{Horizon}, \texttt{Mixed}, \texttt{FiniteRun}, \texttt{DirectFold} &
+Finite inputs with pre-demand, end-stock or absent limits. One recovered plan per chosen horizon.\\[4pt]
+Order, cuts and space &
+\texttt{Locate}, \texttt{Row}, \texttt{Encoding}, \texttt{Rotation}, \texttt{Virtual} &
+Local invariants and counts require their stated hypotheses. No compiler or allocator is modeled.\\[4pt]
+Small warehouses &
+\texttt{QuoteRun}, \texttt{QuoteStream}, \texttt{Bounds} &
+Causal update with three quotes and abstract packing bounds. The deque updates are separate.\\[4pt]
+Terminal lower bounds &
+\texttt{Witness}, \texttt{Paired}, \texttt{Multiplicity}, \texttt{Grid} &
+Separation or exact counting depends on the family. The computation-tree argument is on paper.\\[4pt]
+Setup surcharge &
+\texttt{Surcharge} &
+A reduction and integer table. The complexity classification also uses external results.\\[4pt]
+Clock and pricing &
+\texttt{Plan}, \texttt{Tight}, \texttt{Signed}, \texttt{Shutdown} &
+One terminal certificate. Checking earlier values separately requires additional work.\\[4pt]
+Related formulations &
+\texttt{Envelopes}, \texttt{Discount} &
+Stock and bill transformations. The regeneration solver has a separate proof here.\\
+\bottomrule
+\end{tabular}
+\caption{Guide to the proof sources. Names are file stems. The accompanying
+table of declarations links each reviewed statement to its source range.}
+\label{tab:scope}
+\end{table}
+
+\subsection{Conclusion}
+
+A nonnegative measure represents both the jumps and slopes of a
+batch difference. It supports one forward scan and one reverse trace
+without storing older versions of the value function. The cost of
+that scan is sensitive to the distance from a full batch of storage.
+The lower bounds already hold for the terminal value. Open directions
+include sharper bounds on integer machines, a similarly short independent
+certificate for the mixed model, and simultaneous production and storage
+limits with backlogging. The last question should be distinguished from
+stepwise transportation without those simultaneous limits \cite{omega}.
+
+\paragraph{Authorship and disclosure.}
+OpenAI Codex autonomously conducted the research, proofs, algorithm design,
+Lean formalization, implementation, experiments, literature review, writing
+and revision. Pengfei Lian (fly-ctrl) is the Project Organizer and Repository
+Maintainer. No human mathematical authorship is claimed. This preprint has
+not undergone independent human peer review.
+\href{https://github.com/fly-ctrl/capacitated-lot-sizing/releases/tag/v1.0.0}{Code, proofs and data}.

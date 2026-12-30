@@ -1,0 +1,19 @@
+{
+  "audited_cells": 166220,
+  "audited_prefixes": 45388,
+  "certified_instances": 8547,
+  "doubles": 9159,
+  "events": 107888,
+  "exhaustive_5": 7776,
+  "fold_rows": 64627,
+  "intersections": 1221056,
+  "large_cases": 5,
+  "medium_adversarial_cases": 15,
+  "melds": 76207,
+  "quadratic_surd_cases": 150,
+  "rational_cases": 600,
+  "repairs": 39053,
+  "singles": 55092,
+  "virtual_occupancy_sum": 448503,
+  "volume": 1544731
+}

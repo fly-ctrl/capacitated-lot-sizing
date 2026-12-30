@@ -1,0 +1,13 @@
+{
+  "all_patterns": 502240,
+  "cases": 1418,
+  "centers": 171,
+  "checked_improving_plans": 1319,
+  "cpp_terminal_and_plan": 458,
+  "enumerated_instances": 146,
+  "feasible_patterns": 127746,
+  "lower_face_sum_rejections": 104,
+  "stock_dp_cases": 458,
+  "stock_dp_cells": 7823628,
+  "upper_faces": 1247
+}

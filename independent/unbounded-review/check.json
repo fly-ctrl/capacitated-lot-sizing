@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "also_on_lower_face": 575,
+    "center": 9,
+    "exhaustive_grid": 1374,
+    "gain_without_upper_hit": 521,
+    "other_baseline": 184,
+    "random": 252,
+    "streams": 1626,
+    "suffix_optimizations": 6504,
+    "suffix_states": 19356646,
+    "threshold_equality": 280,
+    "upper_face": 632,
+    "witness_replays": 1626
+  },
+  "seed": 419105,
+  "status": "pass"
+}

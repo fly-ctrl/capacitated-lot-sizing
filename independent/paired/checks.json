@@ -1,0 +1,23 @@
+{
+  "multiplicity": {
+    "better_than_just_in_time": 790,
+    "cost_queries": 2681,
+    "equality_points": 392,
+    "horizon_capacity_triples": 63,
+    "linear_fee_perturbations": 112
+  },
+  "paired": {
+    "boundary": 540,
+    "centers": 36,
+    "interior": 48,
+    "main_blocks": 2664,
+    "max_B": 6,
+    "max_n": 128,
+    "multigroup": 471,
+    "one_call_instances": 672,
+    "outside_probes": 48,
+    "parameter_checks": 1799,
+    "segment_equalities": 1260,
+    "spare_periods_present": 306
+  }
+}

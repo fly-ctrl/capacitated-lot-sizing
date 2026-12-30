@@ -1,0 +1,185 @@
+\major{Storage below one batch}{Small warehouses}\label{s:narrow}
+
+Suppose $H_i\le H<q$ and put $\delta=q-H>0$. This time work in
+coordinates relative to current demand. Only two pieces of one old
+function can survive a step, and the parts we may need to separate are
+spaced at least $\delta$ apart. We exploit this separation even if many
+breakpoints coincide.
+
+Allow a nondecreasing total fee $P(j)$ for $j$ batches in the current
+period, with $P(0)=0$. The original case is $P(j)=jf$. The proof of
+\eqref{e:bell} and \eqref{e:normalize} still works using $P(j)$, since
+$g$ is nondecreasing and overpayment cannot improve a plan. The induction
+for monotonicity and left continuity uses only the minimum of finitely
+many translated candidates and the nonnegative tilt. We do not require
+\eqref{e:delta} for general $P$.
+
+\subsection{Two pieces, three queries}
+
+Write $F=g-g(0)$ on $[0,Z]$, continued by infinity above $Z$.
+Since $Z<q$, this is precisely the finite part of $A$. For
+$x=kq+t$, $0\le t<q$, $x\le Z+mq$, one has
+\begin{equation}
+ B(x)-g(0)=P(k)+
+ \begin{cases}
+   \min\{F(t),P(k+1)-P(k)\} & k<m,\\
+   F(t) & k=m .
+ \end{cases}
+ \label{e:two}
+\end{equation}
+A smaller permission count than $k$ would require stock at least $q$.
+Count $k$ uses stock $t$ if feasible. A larger count can start at zero
+stock and the cheapest such permission is $k+1$ whenever it exists.
+Equality favors $k$. At $t=0$ no extra permission is bought.
+The first line extends through $t=q$ with value $P(k+1)$.
+
+Write $D=k_0q+\alpha$, $0\le\alpha<q$, and put
+\[
+ r=\min\{q,\alpha+Z'\},\qquad
+ \beta=\p{\alpha+Z'-q}.
+\]
+The interval of interest starts with the high piece $[\alpha,r]$ for
+$k=k_0$. If $\beta>0$, a low piece $[0,\beta]$ follows for $k=k_0+1$.
+The two formulas agree at their join. The high and low caps in
+\eqref{e:two} may differ. Only $P(k_0),P(k_0+1),P(k_0+2)$, when defined,
+can be used. The latter two indices are queried only if the corresponding
+permission exists. Record $k_0,\alpha$ and a last weakly affordable
+coordinate for each nonempty piece, using a special flag if none is
+affordable. In reverse, choose production $kq$ on the affordable part,
+and $x$ otherwise. At the join either representation gives predecessor
+zero. No new price inquiry is needed.
+
+\begin{figure}[t]
+\centering\figurefile{pieces}
+\caption{When $\alpha+Z'>q$, the two retained ranges in the old argument
+are separated by $\alpha-\beta=q-Z'\ge\delta$. The arrows show their order
+after translation. If $Z<r$, the part of a capped piece beyond $Z$ is flat.
+An endpoint at $q$ is the same joint value as the low piece at 0.}
+\label{fig:pieces}
+\end{figure}
+
+\subsection{Maintaining the two pieces}
+
+Represent $F$ by the marks \eqref{e:mark} on $[0,Z)$ without a closing
+mark at $Z$. Thus for $t\le Z$ its value is the sum of the contributions
+strictly to its left. A delayed tilt adds a zero-atom mark of slope $a_i$
+at 0 when the domain has positive length. Retain two lists, those in
+$[0,\beta)$ and those in $[\alpha,r)$, respectively. Before deletion obtain the sum
+$S(z)=az+b$ of all marks at $y<\alpha$, including those to be discarded.
+If $\alpha\le Z$, $F(\alpha)=S(\alpha)$. For the high piece keep that
+starting height separately and add the zero-atom mark $(\alpha,a,-a\alpha)$
+at its start, ahead of any ties, when it has positive old length. The surviving marks now
+represent the increase above the starting height. The low piece begins
+at zero. If the start is above $Z$, a finite capped piece has the cap
+as its value throughout.
+
+Here is the operation on a piece $[l,u]$ of \eqref{e:two}. The high
+piece's initial value, plus $g(0)+p_iD+P(k_0)$, gives the new constant.
+For each piece discard the old part past $e=\min\{u,Z\}$.
+A start exceeding the applicable cap, including an infinite start, gives
+a flat piece with no affordable coordinate. A saturated permission count
+$k=m$ has no cap, so feasibility gives $e=u$ and the entire piece is
+affordable. In the remaining case let $L$ be the cap minus the starting
+height, so $L\ge0$.
+
+\begin{enumerate}
+\item If the increase at $e$ is at most $L$ and $e=u$, keep the piece.
+If the increase is at most $L$ and $e<u$, the last affordable point is
+$e$. Close the piece there as described below.
+\item Otherwise remove the last mark repeatedly while the inclusive
+prefix evaluated at its coordinate is greater than $L$. Let $v$ be the
+coordinate popped \emph{last}, meaning the leftmost removed mark, or $e$
+if no mark was popped. Write $J(z)=cz+b$ for the remaining sum.
+If $J(v)>L$, the crossing lies on the final increasing stretch, at
+$t=(L-b)/c$. Otherwise put $t=v$. Record this as the last affordable
+point.
+\item To close a piece at $t$ (also $t=e$ in the first case), with
+retained sum $J(z)=cz+b$, append after any ties $(t,-c,L-b)$ if nonzero. Its atom
+$L-J(t)$ is nonnegative. The new affine sum equals $L$ beyond the cut
+and at the cut the old value still applies.
+\end{enumerate}
+
+To justify the second case, the inclusive values in mark order are
+nondecreasing as in \Sect{s:structure}. Every surviving mark has inclusive
+value at most $L$. If $J(v)>L$, the preceding coordinate is strictly
+smaller than $v$ and the slope between them must be positive. Otherwise
+the cut is at the first offending atom, with any tied marks kept before it
+contributing only to the right limit. This also explains why the last
+popped coordinate is required. Equality on a whole interval is allowed.
+
+Translate high marks by $-\alpha$ and low marks by $q-\alpha$. A
+translation by $d$ changes $(c,b)$ to $(c,b-cd)$. At a wrap, the high
+piece must reach its cap strictly before $q$ in the sense that its cutoff
+is at most $Z<q$, or it is already flat. Its final value, including its
+period price, is $P(k_0+1)$ above $g(0)$. Thus the two lists concatenate
+in order and the high piece supplies exactly the constant needed by the
+low piece. This proves the update and the stored recovery rule.
+
+\subsection{Packed ordered blocks}
+
+Partition the ordered marks into consecutive nonempty blocks of span at
+most $\delta$. Require that no two adjacent blocks can be joined without
+violating this bound. Store the blocks in an AVL tree with lazy
+translation and affine sums, and each block as a doubly linked deque.
+Concatenation of deques takes constant time. For integral data one can
+store a mark's original coordinates and coefficients, the difference in
+net translations across each link, and the two endpoint translations of
+a deque. A whole translation changes only the endpoints and the block
+aggregate. Joining two deques edits one link. Popping an end reveals
+the next endpoint in constant time. This avoids taking differences of
+unrelated fractional knots. Subtree tags update extreme coordinates and
+aggregate intercepts by the same translation rule.
+
+In any stable state, pair consecutive blocks disjointly. Each pair has
+span strictly larger than $\delta$, and the sum of pair spans is at
+most $H$. There are at most $1+2H/\delta$ blocks. Each period creates
+at most four marks, a tilt, a new initial slope and two closures.
+The number of blocks is therefore also $O(n)$, including the constant
+number of temporary pieces.
+
+To separate the pieces, split by block minima strictly below $\alpha$.
+Only the last block on the left can reach $\alpha$. If it does, its
+minimum is at least $\alpha-\delta$. In the wrap case this is at least
+$\beta$, because $\alpha-\beta=q-Z'\ge\delta$
+(Figure~\ref{fig:pieces}). All its marks scanned below $\alpha$ can thus
+be discarded permanently after accumulating their sum. Without a wrap
+the whole low side is disposable. Prepend any surviving tail of the
+crossing block to the high sequence. In the residual left sequence pop
+marks at or above $\beta$. Clip the right side in the same way at $r$.
+The sum required for $S$ includes the entire original low side and the
+discarded part of the crossing block. It is available by subtree sums
+and these scans.
+
+Every end removal deletes a mark permanently. A narrower end block
+can create just one new mergeable boundary with its neighbor. A merge
+cannot shrink the union span with any further neighbor. After joining two
+stable sequences it therefore suffices to check the new interface once.
+Do this at the end of each split or join, outside its recursive descent.
+With one tree height of work per deletion, insertion or split, the total
+cost, including the $O(n)$ end inspections not followed by deletion, is
+\[
+ O\left(n\Lin(n,H)+\sum_i\log(1+m_i)\right)
+\]
+with $O(n)$ records. A failed step needs just the reachability test. With $m=0$ the
+only quotient is zero and the surviving piece is uncapped. Otherwise
+the quotient for $D$ is found by doubling and
+halving, since on a feasible step $D<(m+1)q$. Recovery uses its saved
+value. This completes the small-storage upper bound. When $H=q$ the
+strictly positive separating gap disappears and the general algorithm
+applies.
+
+\begin{cor}[Arbitrary nondecreasing quotes]\label{c:price}
+For $H<q$, at most three evaluations of each nondecreasing total quote
+suffice for all prefix values and one plan, with the work and space just
+given in addition to the costs of reading the data and evaluating the
+quotes.
+\end{cor}
+
+The bit argument also holds here with fee bounds applied to both the
+queried totals and their increments. Within a tied group, cumulative slopes after each retained
+mark stay between zero and the sum of injected tilts. A high piece
+restores its old starting slope, a low piece keeps a prefix, and closure
+resets the slope to zero before any concatenation. An interior
+interpolation therefore has the same denominator bound. An old
+nonintegral mark has no positive atom, so it cannot by itself jump across
+a cap. Coordinate shifts are integral for integer data.

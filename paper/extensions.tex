@@ -1,0 +1,169 @@
+\major{An independent algorithm and two transformations}{Related formulations}\label{s:other}
+
+\subsection{Inventory limits in a regeneration algorithm}\label{s:intervals}
+
+The main algorithm avoids enumerating regeneration intervals. To check
+its output, and to address the incorporation of bounds into the older
+approach \cite{vyve,apr}, we give a different algorithm for the full
+model \eqref{e:stock}--\eqref{e:objective}. It uses no mixed measure,
+affordability threshold or overlay operation.
+
+\begin{prop}\label{p:regen}
+All feasible prefix bills and a plan for the longest feasible prefix
+can also be found using $O(n^2\log(2+n))$ operations and $O(n)$ records,
+plus $O(n\log(1+m_\Sigma/n))$ work if floor is unavailable.
+\end{prop}
+
+\begin{proof}
+Fix a feasible plan ending empty and let $j_i=\cn{u_i/q}$. Set
+$s_t^*=0$ for the terminal period $t$ and work backwards by
+\[
+ s_{i-1}^*=\p{D_i+s_i^*-qj_i},\qquad
+ u_i^*=D_i+s_i^*-s_{i-1}^* .
+\]
+Induction gives $s_i^*\le s_i$, $s_0^*=0$ and
+$0\le u_i^*\le qj_i$. All upper bounds survive. Summation by parts
+writes the variable production and holding cost as
+$\sum_{i\le t}p_iD_i+\sum_{i<t}(p_i+h_i-p_{i+1})s_i$.
+It cannot increase, and neither can batch fees. Split the new plan at
+every zero stock. Inside a resulting segment, every period after the
+first has positive predecessor stock, so its production consists of
+full batches, possibly none. Thus an optimum is found by considering
+segments whose first period alone may make a partial batch. Allowing
+additional internal zero stocks in this search is harmless.
+
+Put $L_i=\sum_{\ell<i}h_\ell$, $v_i=p_i-L_i$ and $c_i=f_i+qv_i$.
+At empty endpoints the original bill is
+\[
+ \sum_{i\le t} L_iD_i+
+ \sum_{i\le t}\bigl(f_i\cn{u_i/q}+v_i u_i\bigr).
+\]
+Optimize the second sum, the \emph{adjusted bill}. Compute the endpoints
+$R_i,U_i$ of \Sect{s:structure} up to the first failure. Replacing $H_i$
+by $Z_i=U_i-R_i$ discards no plan from the horizon origin.
+
+Fix a right endpoint $t$. For $i\le t$, let $V_i(k)$ be the minimum
+adjusted bill for periods $i+1,\ldots,t$ using $k$ full batches,
+no partial batches and zero final stock. Enforce all boundaries from
+$i$ through $t$. Entering stock must be $R_t-R_i-kq$. Start with
+$V_t(0)=0$, all other entries infinite. Prepending period $i$ gives
+\begin{equation}
+  V_{i-1}(k)=\min_{0\le j\le m_i}
+       \{V_i(k-j)+jc_i\},\qquad
+  \cn{\frac{R_t-U_{i-1}}q}\le k\le
+  \fn{\frac{R_t-R_{i-1}}q}.
+  \label{e:regen}
+\end{equation}
+Discard entries outside these bounds. They are exactly the constraints
+on the new entering stock. The old entering stock is already enforced
+in the suffix table.
+
+The finite entries occupy an integer interval $[l,r]$ unless the table
+is empty. Keep the cost at $l$ and a sorted multiset of $r-l$ marginal
+prices. For each $k$ there is a witness consisting of $l$ committed
+batches and the cheapest $k-l$ options, ordered by price and period.
+Indeed convolution in \eqref{e:regen} merges in $m_i$ copies of $c_i$.
+A cheapest prefix in the union takes a prefix from each of the two
+sorted lists, so this computes exactly the minimum and a witness for it.
+Increasing the lower bound commits the least expensive options.
+Decreasing the upper bound drops the most expensive. This proves the
+invariant from the singleton base, even when some $c_i$ are negative.
+
+Let $B_j$ be the minimum adjusted bill through $j$ at zero stock,
+with $B_0=0$. For a segment $[s,t]$, put $W=R_t-R_{s-1}$ and
+$J=\cn{W/q}$. Given $V_s$, produce $W-kq$ at $s$ and use $k$ full
+batches later. This requires exactly $J-k$ batches at $s$, including
+the zero case. The stock after $s$ is precisely the prescribed entering
+stock of the suffix. Minimize
+\[
+ B_{s-1}+Jf_s+v_s W+V_s(k)-c_s k
+ \quad\text{over}\quad
+ k\in[l,r]\cap[J-m_s,\fn{W/q}].
+\]
+A minimizer is $l$ plus the number of optional prices strictly below
+$c_s$, clamped to this intersection when nonempty. Minimize over all
+starts to get $B_t$. An infeasible first period alone does not justify
+stopping the scan. An empty suffix table does, since no longer full-batch
+suffix can then exist. Add back the prefix constants for reporting.
+
+Store one record per price run in a balanced search tree augmented by
+counts and total costs. Insertions, rank and prefix-sum queries take
+logarithmic work. A trim can exhaust many runs but removes each only
+once per right endpoint and leaves at most one partial run per side.
+Keep a winning start, tail count and first quantity per endpoint.
+Rebuild only the disjoint chosen tails to recover the plan, retaining
+the owner of each committed batch. All counts are stored in aggregate.
+
+For each of $R_i,U_i$, precompute the quotient and remainder on the
+$q$ grid once using \Sect{s:floor}. For $x=aq+r$, $y=bq+s$ with
+$0\le r,s<q$, the floor and ceiling of $(x-y)/q$ are respectively
+$a-b-\ind{r<s}$ and $a-b+\ind{r>s}$. Thus every pair of endpoints
+takes constant work for its count bounds. This yields the stated costs.
+\end{proof}
+
+\subsection{Cumulative production windows}
+
+Write $X_i=\sum_{j\le i}u_j$. Suppose instead that
+$\ell_i\le X_i\le U_i^*$ and that holding is billed on $X_i-R_i^*$
+for a specified reference level $R_i^*$. Take $G_0=0$,
+$G_i=\max\{G_{i-1},\ell_i\}$. Nonnegative production forces
+$X_i\ge G_i$. Reject $U_i^*<G_i$ and otherwise set
+\[
+ D_i=G_i-G_{i-1},\qquad H_i=U_i^*-G_i,\qquad s_i=X_i-G_i .
+\]
+Substitution in both directions gives exactly \eqref{e:stock}, with
+total production $G_t$ at the chosen endpoint $t$. Add
+$\sum_{i\le t} h_i(G_i-R_i^*)$ to the reported optimum. All setup charges
+remain unchanged. This permits, for example, safety-stock requirements.
+The reference charge is linear, so this argument does not handle
+separate tariffs on positive and negative stock. Nor does an aggregate
+window enforce arbitrary customer-specific assignments \cite{wolsey}.
+
+\subsection{An exact intersection with all-units discounts}\label{s:transform}
+
+Consider orders $v_j$ restricted to $[0,q]$ with demands $d_j\in[0,q]$,
+end-stock bounds and empty endpoints. A unit costs $a_j$ below $q$
+and $b_j\le a_j$ on a full order. There is no separate setup fee.
+Write $g_j$ for the holding rate and assume $a_j+g_j\ge a_{j+1}$.
+The discounted prices need not be monotone.
+
+\begin{cor}\label{c:disc}
+For this order problem at a specified horizon, the sharp time is
+$\Theta(n\Lin(n,H))$ in the model of Theorem~\ref{t:main}.
+One optimal order vector can be recovered within this bound and
+linear space.
+\end{cor}
+
+\begin{proof}
+Reverse the single-batch model with $D_i\le q$, putting $j=n+1-i$,
+$v_j=q-u_i$, $d_j=q-D_i$. Its previous stock $s_{i-1}$ becomes the
+ending order inventory, so the corresponding bound is $H_{i-1}$
+for $i>1$. The two empty endpoints are interchanged. Substitution
+gives the order balance in both directions. Put $g_j=h_{i-1}$ for
+$j<n$. For a constant $K$ take
+\[
+ a_j=K-p_i,\qquad b_j=a_j-f_i/q .
+\]
+Then $a_j+g_j-a_{j+1}=p_{i-1}+h_{i-1}-p_i$ for $j<n$.
+The two cases $u_i=0$ and $u_i>0$ give
+\[
+ p_i u_i+f_i\ind{u_i>0}
+  =\operatorname{ordercost}_j(v_j)+p_i q+f_i-Kv_j .
+\]
+Since $\sum_j v_j=\sum_i(q-D_i)$, the difference between total bills
+is fixed. Conversely choose $K=0$, $p_i=-a_j$ and $f_i=q(a_j-b_j)$.
+This proves the upper bound. Both warehouse lower-bound constructions
+use interior demands, one batch and a constant unit price. Choose $K$
+large enough to keep both price tiers positive. The common ceiling is
+preserved and the conversion takes linear work. For the linear term one
+can take $a_j=b_j=1$ and let demands vary independently.
+\end{proof}
+
+This reversal is offline. Also, an inventory limit alone need not
+restrict an order to $q$. Take $q=1$, three demands $1/2$, end-stock
+limit 1, zero holding and prices 2 and 1. With the order cap, at most one
+full order fits in total demand $3/2$. The optimum 2 is achieved by
+$(1,1/2,0)$. With a discount on all quantities at least one and no
+order cap, buying $3/2$ at once costs $3/2$ and is feasible even with a
+pre-demand tank limit of $3/2$. This distinction matters in comparing
+the models of \cite{down,disc,critical,discount}.

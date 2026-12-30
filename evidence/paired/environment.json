@@ -1,0 +1,32 @@
+{
+  "start_utc": "2026-12-30T01:06:27.533516+00:00",
+  "end_utc": "2026-12-30T01:07:02.790818+00:00",
+  "seeds": [
+    137,
+    1146,
+    2155,
+    3164,
+    4173,
+    5182,
+    6191,
+    7200,
+    8209,
+    9218,
+    10227,
+    11236
+  ],
+  "reps": 3,
+  "order_seed": 307951,
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "children": 1116,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "python": "3.14.3"
+}

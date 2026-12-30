@@ -1,0 +1,372 @@
+\major{Lower bounds for a single final value}{Lower bounds}\label{s:lower}
+
+The lower bounds count connected components. We use the following
+result of Ben-Or \cite[Thm.~3, p.~82]{benor}. If a set in $\R^s$
+with $K$ connected components is recognized by a binary algebraic
+computation tree of height $h$, then
+\[
+ 2^h 3^{s+h}\ge K,\qquad
+ h\ge \frac{\log K-s\log 3}{\log 6}.
+\]
+We count the arithmetic nodes as well as the binary tests. The lower
+bound still allows the square-root nodes in that theorem. A three-way
+comparison can be replaced by two binary tests. Parameters depending
+only on a fixed input class may be constants of the tree. Arithmetic
+on the real inputs, including every operation of the reduction and
+of the final test, is charged. With $a$ optimizer calls of height at
+most $T$, the constructed tree has height at most $aT+O(n)$ up to a
+constant-factor change of primitives. A test on an outer frame explicitly rejects
+points outside it before calling the algorithm. No promise about the
+response of an optimizer on invalid data is used.
+
+We will surround many distinct centers by disjoint closed boxes. If the
+test accepts their centers and rejects their boundaries, the intersection
+of each box with the acceptance set is nonempty and both relatively open
+and relatively closed. Thus each such box contributes at least one
+distinct component. We need no characterization of accepted points
+elsewhere.
+
+\subsection{A warehouse that holds at least one batch}\label{s:infinite}
+
+We first prove $\Omega(n\log n)$ even without stock limits. The hard
+instances have enough stock space for the witnesses, regardless of whether
+there is a finite limit. Normalize $q=1$. For a specified $q>0$ scale all
+quantities by $q$ and the unit rates inversely. Let $n=4d+r$ with
+$0\le r<4$ and $d\ge1$. Put
+\[
+ \sigma=\frac{1}{4(d+1)},\qquad
+ \epsilon=\frac{\sigma}{2d},\qquad h=1+\epsilon,\qquad
+ c_j=4j\sigma,\qquad y_j=c_j+\epsilon\quad(1\le j\le d).
+\]
+There is one real variable $x_i$ per left vertex. The outer frame is
+$[3\sigma,4d\sigma+\epsilon]^d$. For each permutation let $i_j$ denote
+the left index assigned to target $j$. Its box is
+\begin{equation}
+ c_j-\sigma\le x_{i_j}\le y_j\quad(1\le j\le d).
+ \label{e:asym}
+\end{equation}
+The designated center has $x_{i_j}=c_j$. It lies in the interior even
+though the two margins differ.
+
+\paragraph{Instance.}
+View the main $4d$ periods as successive end-stock vertices
+\[
+ L_1,0,L_2,0,\ldots,L_d,0,\ R_1,0,R_2,0,\ldots,R_d,E .
+\]
+The zeros are distinct separators. Let $R_0=E$, $y_0=0$. Attach offsets
+$v_{L_i}=x_i$, $v_{R_j}=y_j$ and zero at all other vertices. Define
+$b_t=\ind{v_t>0}$. The first main demand is $\sigma$ and the demand
+on the edge $t\to t+1$ is
+\begin{equation}
+ D_{t+1}=1-b_t+v_t-v_{t+1}.
+ \label{e:edge}
+\end{equation}
+Every edge alternates between positive and zero offsets, so every demand
+is strictly between 0 and 1. There is one batch per period. Unit production
+costs are 1. Initially put holding cost $h$ at the left vertices and zero
+elsewhere.
+
+Define
+\[
+ P_0=0,\qquad P_j=dh y_j-\epsilon j\quad(1\le j\le d),\qquad
+ P_{d+1}=d,\qquad w_j=P_{j+1}-P_j\quad(0\le j\le d).
+\]
+All $w_j$ are positive by the spacing, with
+$w_d=dh(1-y_d)$. They sum to $d$. Give the left vertices coefficient
+1 each, give $R_j$ coefficient $-w_j$ including $R_0$, and give other
+vertices coefficient zero. Charge the prefix sum through vertex $t$ as
+the setup fee on edge $t\to t+1$. Every proper nonempty prefix sum is
+positive, since $R_0$ comes last. The first main setup costs 1.
+
+Prepend $r$ padding periods of demand $1-\sigma/4$, unit setup and unit
+production cost, and initially zero holding cost. They must all open,
+since total demand through each of them exceeds the preceding capacity.
+They can leave less than $\sigma$ units, so the first main period must
+also open. A baseline meets padding demand as it occurs, produces
+$\sigma+x_1$ at the first main vertex, then $1-b_t$ on each edge.
+Its stocks are $v_t$, all below 1. Denote its unperturbed cost by $B(x)$.
+The instance and baseline require no information about the permutation.
+
+\begin{lem}[Exact box formula]\label{l:box}
+For \eqref{e:asym}, with no storage limit or any limits at least 1, the
+unperturbed minimum $V_0$ satisfies
+\[
+ V_0(x)-B(x)=\min\left\{0,\ \min_{1\le j\le d}
+              \bigl(h\,i_j(y_j-x_{i_j})-\epsilon\bigr)\right\}.
+\]
+\end{lem}
+
+\begin{proof}
+For any plan let $e_t$ be the indicator of zero production on edge
+$t\to t+1$ and define integer labels $z_1=0$,
+$z_{t+1}-z_t=e_t-b_t$ on the main vertices. With stock $s_t$ there,
+summation by parts of the setup differences and the capacity bound give
+\begin{align}
+ C-B &=\sum_{i=1}^d \bigl(z_{L_i}+h(s_{L_i}-x_i)\bigr)
+                         -\sum_{\ell=0}^d w_\ell z_{R_\ell},
+                         \label{e:parts}\\
+ s_{t+1}+z_{t+1}-v_{t+1} &\le s_t+z_t-v_t .
+                         \label{e:budget}
+\end{align}
+Indeed the setup difference on each edge is its prefix fee times
+$b_t-e_t$, and the full coefficient sum is zero. Total production is
+fixed by the endpoints. Inequality~\eqref{e:budget} uses only that edge
+production is at most $1-e_t$, so it permits any partial production.
+
+Choose $j$ maximizing $z_{R_j}-y_j$ among the right vertices and put
+$b=z_{R_j}$. Since $0=y_0<\cdots<y_d<1$, integrality gives
+$z_{R_\ell}\le b-\ind{\ell<j}$. Hence
+\begin{equation}
+ \sum_\ell w_\ell z_{R_\ell}\le db-dh y_j+\epsilon j .
+ \label{e:right}
+\end{equation}
+All left vertices precede every right vertex, so
+$s_{L_i}\ge x_i+b-y_j-z_{L_i}$.
+
+For integers $k,z$, if $s\ge0$, $s\ge a+k-z$, $h\ge1$ and $ha\le1$,
+then $z+hs\ge k+ha$. For $z\le k$ this follows by substitution, and
+otherwise $z\ge k+1$. Use this fact whenever
+$s_{L_i}\ge x_i+b-Y-z_{L_i}$ with $Y\ge0$. Choose $d_i\in\{0,1\}$,
+requiring $x_i+\epsilon\le Y$ if $d_i=1$. Take $k=b-d_i$ and
+$a=x_i-Y+d_i$. In both cases $a\le1-\epsilon$, so $ha\le1$ and
+\begin{equation}
+ z_{L_i}+h(s_{L_i}-x_i)\ \ge\ b-hY+\epsilon d_i .
+ \label{e:left}
+\end{equation}
+For $j=0$ this proves $C\ge B$ with $Y=0$ and all $d_i=0$.
+
+Now let $j\ge1$, $k=i_j$, $\Delta=y_j-x_k$. Choose $d_i=1$ exactly
+at the $j-1$ left vertices assigned to smaller targets. Spacing permits
+either $Y=y_j$ or $Y=x_k$ for these indicators. If $z_{L_k}\le b-1$,
+substitution into its stock inequality gives at least
+$b-hy_j+\epsilon(b-z_{L_k})$ at that vertex. This supplies the
+missing $\epsilon$ in \eqref{e:right}, proving $C\ge B$. If
+$z_{L_k}\ge b$, \eqref{e:budget} at every $i\le k$ gives
+$s_{L_i}+z_{L_i}-x_i\ge b-x_k$. Use $Y=x_k$ there and $Y=y_j$
+elsewhere. The improvement in \eqref{e:left} is $hk\Delta$ summed over
+these $k$ vertices. Consequently $C-B\ge hk\Delta-\epsilon$. This proves
+the lower estimate in the formula.
+
+For achievability, in addition to the baseline, fix any $j\ge1$,
+$k=i_j$. Set
+\[
+ a_t=\ind{v_t\ge x_k},\qquad e_t=b_t+a_{t+1}-a_t,\qquad
+ M_t=\max_{\ell\ge t}(a_\ell-v_\ell),\qquad
+ s_t=v_t-a_t+M_t .
+\]
+The indicators $e_t$ are binary by alternation. The suffix maximum gives
+$s_E=0$ and $s_t=\max\{0,s_{t+1}+D_{t+1}-(1-e_t)\}$.
+Thus production $\min\{1-e_t,s_{t+1}+D_{t+1}\}$ is positive exactly on
+open edges. Also $0\le M_t\le1-x_k$ implies $0\le s_t<1$ by separating
+$v_t<x_k$ and $v_t\ge x_k$. For $i\le k$ we have $M_{L_i}=1-x_k$.
+For $i>k$, among later vertices with positive indicator the least offset
+is $y_j$, so $M_{L_i}=1-y_j$. If $x_1\ge x_k$ we get $s_1=x_1-x_k$.
+Otherwise $s_1=1-x_k+x_1$ and $x_k-x_1\ge3\sigma-\epsilon$.
+In either case the first production $\sigma+s_1$ fits. Serve the
+padding just in time.
+
+Since $z_t=a_t-a_1$, one may use $a_t$ in the setup part of
+\eqref{e:parts}. There are $d-j+1$ marked left vertices, and the marked
+right vertices have total weight $d-P_j$. The cost difference is
+\[
+ (d-j+1)-(d-P_j)+h\bigl(d(1-y_j)+k\Delta-(d-j+1)\bigr)
+   = hk\Delta-\epsilon .
+\]
+Each candidate is attained.
+\end{proof}
+
+\paragraph{Strictly positive costs and separation.}
+Add $\rho=\epsilon/(8n)$ to every holding price. Let $V$ be the resulting
+minimum. Every cost increases weakly. Since the plans attaining the box
+formula use stock below 1, throughout each box
+$V_0\le V\le V_0+\epsilon/8$. The formula itself refers to unperturbed
+costs. Test in the outer frame whether
+\[
+ \left|\sum_i x_i-d/2\right|<\sigma/4,\qquad
+ V(x)>B(x)-\epsilon/2 .
+\]
+At a designated center, the sum is $d/2$ and every $\Delta=\epsilon$,
+so both conditions hold. On an upper face one $\Delta=0$ and the cost
+test fails. On a lower face the sum deviates downwards by at least
+$\sigma-(d-1)\epsilon>\sigma/2$. Thus there are at least $d!$
+components. The construction uses just one terminal cost query.
+Only $d$ variables are free. Neither the permutation nor a sorted
+order is needed to build the instance. The fees use successive partial
+sums, and both the guard and the baseline require linear work.
+Since $\log(d!)\ge\fn{d/2}\log(d/2)$, the dimension and reduction
+costs are absorbed and Ben-Or's theorem gives $\Omega(n\log n)$ work. For $q=1$ even the
+prices may be fixed positive integers of polynomial magnitude by
+multiplying them by $8n(8d(d+1))^2$. The free real inputs are demands.
+
+\subsection{Stock strictly below a batch}\label{s:smalllower}
+
+Let $0<H<q$ and $\delta=q-H$. The large-warehouse witness may need
+almost a whole batch of stock, so we change the reduction. We describe
+one block and then concatenate blocks, including a reflected copy of
+each. Throughout this construction $m_i=1$ and $p_i=h_i=1$.
+
+\begin{figure}[!hb]
+\centering\figurefile{boxes}
+\caption{Separated products of intervals for the small-warehouse reduction.
+A center assigns the different target ranks to different coordinates.
+In the two-coordinate picture each center must be accepted and the entire
+outline of its box must be rejected. In this reduction the open boxes
+are exactly the connected components.}
+\label{fig:boxes}
+\end{figure}
+
+Choose $d\ge2$ and $\sigma\ge\delta$ with $(4d+3)\sigma<H$.
+The $d$ variables range in $[2\sigma,(4d+2)\sigma]$. Assign each
+target $4j\sigma$ to a distinct variable, with a closed margin of
+$\sigma$ on either side. Put $y_j=(4j-1)\sigma$ and
+$A=(4d+2)\sigma$. Regard a block as $4d$ edges with successive vertex
+offsets
+\begin{equation}
+ x_1,0,\ldots,x_d,0,\ A,0,\ \delta+y_1,0,\ldots,0,\delta+y_d .
+ \label{e:bridge}
+\end{equation}
+Thus each positive left offset is followed by zero, the anchor is
+followed by zero, and the right offsets are separated by zeros.
+To avoid ambiguity the right part beginning just after the zero
+following $A$ has $2d-1$ vertices. Write $L_i$ for the position of $x_i$
+and $R_j$ for that of $\delta+y_j$.
+For an edge $t$ put $b_t=1$ on descents and $0$ on ascents. Use
+demand $q(1-b_t)+v_t-v_{t+1}$ where $v$ lists the offsets.
+All demands are strictly between 0 and $q$.
+
+Temporarily regard every opening as permission to produce up to $q$.
+A closed period must produce nothing. Give each edge a weight equal to
+the number of intervals $[L_i,R_{\pi(i)})$ covering it, where $\pi$
+is any bijection. These strictly positive weights are independent of
+$\pi$ since all left vertices precede all right vertices. A closed
+period earns its weight in saved setup cost. The baseline closes the
+descents. Its weight is $d(d+1)$, since the descent counts from each
+$L_i$ to its paired $R_j$ are $(d-i+1)+1+(j-1)$.
+
+\paragraph{All segment constraints.}
+Let $P_t$ be the cumulative baseline closures before vertex $t$, and
+$Q_t$ those of another pattern. Suppose that at entry to a block all
+stocks in $[0,H]$ are attainable. The pattern is feasible exactly when
+for every $a<c$ in the block,
+\begin{equation}
+ Q_c-Q_a-(P_c-P_a)\le \fn{(H+v_c-v_a)/q}.
+ \label{e:segment}
+\end{equation}
+Indeed each open period adds capacity $q$, each closed period adds zero,
+and the demand is subtracted before the new upper bound on reachable
+stock is applied. Expanding the resulting minima as in
+\eqref{e:reach}, each segment has maximum initial stock $H$ and total net
+capacity $v_c-v_a-q(Q_c-Q_a-P_c+P_a)$. All these tests are necessary
+and sufficient for the successive intervals to remain nonempty.
+They contain zero whenever nonempty. In particular the block can end
+empty, without disposal. One can take predecessor
+$\max\{0,D+s_{\rm end}-\text{permitted capacity}\}$ backwards.
+Any unused permission can only improve the realized setup savings.
+The baseline is feasible by the offset width bound.
+
+For a segment from $L_i$ to $R_j$ the right side of
+\eqref{e:segment} is $\fn{(q+y_j-x_i)/q}=\ind{x_i\le y_j}$.
+In an open permutation box pair each variable with its assigned target.
+All these extra allowances vanish. Summing the segment inequalities
+bounds the saved setup weight by the baseline even if the actual
+attainable starting range is smaller.
+
+\paragraph{A strict improvement anywhere below a rank threshold.}
+In the entire outer frame sort the coordinates for the proof only.
+If some $x_{(j)}\le y_j$, choose the \emph{largest} such rank $j$ and
+put $t=y_j$. Mark the left high vertices with $x_i\le t$, every zero
+vertex and the right high vertices with $y_\ell<t$. Leave the anchor
+unmarked. Exactly $j$ left vertices are marked, even for ties. Indeed
+every larger rank $\ell$ has $x_{(\ell)}>y_\ell\ge t+4\sigma$.
+Thus every marked offset is at most $t$, and every unmarked offset is
+at least $t+\delta$. For the right side use $\delta\le\sigma$ and
+$y_{j-1}=t-4\sigma$ when $j>1$. The anchor is high enough even for
+the last target.
+
+Subtract the mark indicator from $P$ and translate the result to start at
+zero. Its increments are binary because marks are nondecreasing on
+descents and nonincreasing on ascents. Only a pair from a marked to an
+unmarked vertex needs one extra unit in \eqref{e:segment}. The offset
+separation allows it. Summing over paired segments, $j$ left and $j-1$
+right high vertices are marked, so the weight improves by one.
+Replacing all variables by $4(d+1)\sigma-x_i$ preserves the frame,
+reverses ranks and makes the same proof apply if any
+$x_{(j)}\ge(4j+1)\sigma$.
+
+\paragraph{Placing all blocks in one instance.}
+Use $B$ independent groups of $d$ variables, putting both the original
+and the reflected block for each group into the horizon. Before
+\emph{each} block insert two helper periods with demand $q-H/2$.
+Opening both makes every stock in $[0,H]$ reachable from zero. Any spare
+periods at the end have demand $q/2$. Give all helpers and spare periods
+unit setup fee and denote their total count by $a$. Multiply main edge
+weights by $K=1+a+nH$ to obtain setup fees. All demands stay strictly
+interior. Any combination of the block witnesses is feasible by ending
+each block at zero and choosing the preceding helper production
+accordingly. This is why an arbitrary incoming stock is not assumed at a
+join.
+
+With $V$ the final optimum accept exactly when
+\begin{equation}
+ \sum_i (D_i+f_i)-V\ \le\ K\,2B\,d(d+1)+a .
+ \label{e:smalltest}
+\end{equation}
+The quantity on the left is saved setup fees minus total end stocks,
+maximized over feasible plans. In each open product box it is at most
+the threshold. Elsewhere in the frame, some group violates a lower or
+upper rank threshold. One block can improve by one unscaled unit
+and all others can realize at least their baselines. Even a deduction
+of $nH$ for stock leaves a strict excess. Hence the test accepts
+exactly the disjoint open product boxes, giving $(d!)^B$ connected
+components using one call.
+
+Take $\sigma=\delta$,
+$d=\min\{\fn{n/16},\fn{H/(8\delta)}\}$ and
+$B=\fn{n/(8d+4)}$ whenever $d\ge2$. Then the width condition holds
+and $Bd=\Theta(n)$. The construction of all fees uses a linear scan.
+The displayed floors defining $d,B$ choose constants for each
+fixed input class. No floor of an input variable is taken. Each of
+the $Bd$ coordinates is used twice, once by reflection. Each weight
+is the number of left endpoints passed less the number of right
+endpoints passed. Sorting only appears in the proof of membership.
+Thus Ben-Or's bound is $\Omega(Bd\log d)-O(n)$. For bounded $d$ and for
+$H=0$ use the linear lower bound below. Combining the estimates gives
+$\Omega(n\Lin(n,H))$, uniformly as $H$ approaches $q$.
+
+\subsection{Multiplicity and the linear term}\label{s:multilower}
+
+For the linear term let all demands be $q-q/(2n)$ and use one batch,
+positive variable setup fees and $p_i=h_i=1$. Every period must open
+because total demand exceeds $(n-1)q$. Producing on demand attains zero
+storage cost. The final optimum depends on every fee, requiring linear
+work in a bounded-arity computation.
+
+For the separate multiplicity term fix $m_i=M$ and $p_i=h_i=f_i=1$.
+Let the real demands vary over $(0,Mq]^n$. Exact just-in-time production
+is always feasible. For any prescribed stock limits, including none,
+\begin{equation}
+ V\ \ge\ (1+1/q)\sum_i D_i .
+ \label{e:isolated}
+\end{equation}
+Indeed the difference for any plan equals
+$\sum_i s_i+\sum_i(\cn{u_i/q}-u_i/q)$. Equality forces all stocks to
+vanish and all productions to be multiples of $q$. Conversely each such
+demand vector attains equality. The equality test thus recognizes
+$M^n$ isolated points. Its work outside the value query is linear.
+This yields $\Omega(n\log M)-O(n)$, which with the linear term gives
+$\Omega(n\log(1+M))$.
+
+\begin{proof}[Completion of Theorem~\ref{t:main}]
+The maximum of the two lower bounds is within a constant factor of
+their sum. Their hard instances may differ. The upper bounds follow
+from \eqref{e:general} and \Sect{s:narrow}. Each is a bound on a single
+algorithm for the stated regime, with the recovery and memory charges
+included.
+\end{proof}
+
+The topology argument counts computation-tree height. It supplies
+neither a lower bound of this order for integer demands on a word RAM
+nor a separate count of comparisons when arbitrary intermediate field
+arithmetic is free. The no-limit construction uses positive stock prices.
+It leaves open the single-value complexity of the zero-stock-price
+unlimited-warehouse subcase.

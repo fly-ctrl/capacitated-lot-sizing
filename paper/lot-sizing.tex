@@ -1,0 +1,130 @@
+% Run pdflatex -no-shell-escape lot-sizing.tex three times in this folder.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,twoside]{article}
+\usepackage[a4paper,top=26mm,bottom=25mm,left=28mm,right=28mm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,array}
+\usepackage[colorlinks=true,breaklinks=true,pdfencoding=auto,psdextra]{hyperref}
+\definecolor{ink}{HTML}{152D43}
+\definecolor{marine}{HTML}{00665F}
+\definecolor{ash}{HTML}{4C6572}
+\definecolor{faint}{HTML}{CFDDE0}
+\definecolor{ochre}{HTML}{9B4618}
+\hypersetup{linkcolor=marine,citecolor=marine,urlcolor=marine,
+ pdftitle={Capacitated lot sizing in optimal time and linear space under Wagner--Whitin costs},
+ pdfsubject={Mixed measures, storage bounds, batch charges and equal-length scheduling},
+ pdfkeywords={Capacitated lot sizing, inventory bounds, batch fees, mergeable dictionaries,
+ algebraic computation trees, weighted throughput},
+ pdfauthor={AI-authored by OpenAI Codex}}
+\urlstyle{same}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.0pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 3pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 3pt minus 3pt}
+\setlength{\textfloatsep}{15pt plus 4pt minus 3pt}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.84}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.72}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\clubpenalty=8500
+\widowpenalty=8500
+\displaywidowpenalty=8500
+\makeatletter
+\def\ps@research{%
+\def\@oddhead{\vbox{\hbox to\textwidth{\sffamily\small\color{ash}Capacitated lot sizing\hfil\color{marine}\rightmark}\vskip4pt\color{faint}\hrule}}%
+\def\@evenhead{\vbox{\hbox to\textwidth{\sffamily\small\color{marine}\rightmark\hfil\color{ash}Wagner--Whitin costs}\vskip4pt\color{faint}\hrule}}%
+\def\@oddfoot{\hfil\sffamily\small\color{ash}\thepage}%
+\def\@evenfoot{\sffamily\small\color{ash}\thepage\hfil}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-3.4ex plus -1ex minus -.2ex}{1.5ex plus .2ex}{\color{ink}\sffamily\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-2.75ex plus -.8ex minus -.2ex}{.9ex plus .2ex}{\color{marine}\sffamily\large\bfseries\raggedright}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}{1.8ex plus .4ex minus .2ex}{-.62em}{\color{ink}\bfseries}}
+\long\def\@makecaption#1#2{\vskip6pt\begingroup\small\raggedright
+  {\color{marine}\sffamily\bfseries #1}\quad #2\par\endgroup\vskip2pt}
+\makeatother
+\pagestyle{research}
+\newcommand{\major}[2]{\section{#1}\markright{\thesection\quad #2}}
+\newtheoremstyle{plainblue}{8pt}{6pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.55em}{}
+\theoremstyle{plainblue}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\renewcommand\proofname{\color{marine}Proof}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\p}[1]{\left(#1\right)_{\!+}}
+\newcommand{\fn}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\cn}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\mass}[2]{#1[0,#2)}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\alg}[1]{\textsf{\small\bfseries #1}}
+\newcommand{\ww}{Wagner--Whitin}
+\newcommand{\Sect}[1]{Section~\ref{#1}}
+\newcommand{\etal}{et al.}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\figurefile}[1]{\includegraphics[width=\linewidth]{assets/#1.pdf}}
+\newcommand{\smallrow}[1]{{\small\sffamily\bfseries\color{marine}#1}}
+\title{Capacitated lot sizing in optimal time and linear space under Wagner--Whitin costs}
+\author{AI-authored by OpenAI Codex}
+\date{30 December 2026}
+\renewenvironment{abstract}{\par\noindent\smallrow{Abstract}\quad\ignorespaces}{\par}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{marine} PREPRINT v1.0.0\quad / \quad \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}
+\hfill \normalfont\sffamily\small\color{ash}30 December 2026}\par
+\vspace{4pt}\hrule height 1.05pt\vspace{15pt}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{21.6}{25.5}\selectfont
+Capacitated lot sizing in optimal time\\and linear space under Wagner--Whitin costs\par}
+\vspace{10pt}
+\noindent{\sffamily\bfseries\color{marine}AI-authored by OpenAI Codex}\par
+\vspace{3pt}
+\noindent{\sffamily\small\color{ash}Pengfei Lian (fly-ctrl)\enspace$\cdot$\enspace
+Project Organizer and Repository Maintainer}\par
+\vspace{14pt}
+\begin{abstract}
+Can a warehouse limit increase the complexity of lot sizing when production
+is already capacitated? We answer the nonbacklogging Wagner--Whitin
+case of a question raised by Hwang and van den Heuvel and revisited by
+Akbal{\i}k, Penz and Rapine. With capacity $q$ per period, arbitrary
+nonnegative setup fees and possibly fractional production, we obtain
+optimal $\Theta(n\log(2+n))$ time and $O(n)$ space, with or without
+time-varying inventory bounds. We compute the minimum bill for every
+prefix ending empty and recover one plan. The lower bound applies even
+to one final bill in the real algebraic computation tree model.
+\par
+The difference at distance $q$ of a normalized value function is the
+cumulative mass of a positive measure. Atoms carry jumps and interval
+densities carry slopes. A split by fee, a translation and a fold implement
+the production and demand steps without enumerating stock levels.
+When every inventory limit is at most $H<q$, the sharp time becomes
+$\Theta(n\log(2+\min\{n,H/(q-H)\}))$. With up to $M$ batches
+per period at a common fee within each period, the sharp additional
+term without floor is $n\log(1+M)$ and unit-cost floor removes it from
+the upper bound. We also give a restricted weak NP-completeness result
+for a setup surcharge and a short optimality certificate for a related
+weighted scheduling problem.
+\end{abstract}
+\par\vspace{8pt}
+\noindent{\small\textbf{Keywords.}\quad Capacitated lot sizing, inventory bounds, batch fees,
+mergeable dictionaries, algebraic computation trees, weighted throughput.}\par
+\input{intro}
+\input{measure}
+\input{structure}
+\input{narrow}
+\input{lower}
+\input{prices}
+\input{clock}
+\input{extensions}
+\input{evaluation}
+\input{comparison}
+\input{refs}
+\end{document}

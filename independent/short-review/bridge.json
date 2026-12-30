@@ -1,0 +1,8 @@
+{
+  "anchor_counterexample_and_repair": 1,
+  "box_pairs": 1491,
+  "enumerated_open_patterns": 40928,
+  "marking_witnesses": 6223,
+  "random_face_pairs": 700,
+  "three_block_physical": 28
+}

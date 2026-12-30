@@ -1,0 +1,12 @@
+{
+  "clock_mask_prefixes": 29865,
+  "cpp_H_equal_q_rejected": 1,
+  "cpp_clock_cases": 5419,
+  "cpp_lot_cases": 21922,
+  "lot_dp_prefixes": 75819,
+  "python_H_above_q": 1050,
+  "python_H_equal_q": 1050,
+  "python_H_less_q": 1050,
+  "rational_scaled": 130,
+  "terminal_mutations_refused": 2473
+}

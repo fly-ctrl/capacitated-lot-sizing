@@ -1,0 +1,319 @@
+\major{A linear-space implementation}{Data structure}\label{s:structure}
+The measure has few changes but their order can change many times. Folding
+two long lists may interleave all their keys. We describe a comparison
+implementation whose cost includes these melds. No universe of precomputed
+rational breakpoints is required.
+
+\subsection{Rows and complete dictionaries}
+
+Keep absolute coordinates. Let $R_i=\sum_{j\le i}D_j$,
+$U_i=R_i+Z_i$. Thus $U_i=\min\{R_i+H_i,U_{i-1}+m_iq\}$.
+Row $k$ is $[kq,(k+1)q)$, sorted by residue $z=y-kq$.
+An outer AVL tree contains only rows of positive mass and stores row
+origins, subtree masses and lazy translations by multiples of $q$. A row
+has a separate ordered dictionary.
+
+A mark at $z$ gives an atom $w\ge0$ and a signed density jump $c$.
+Its coefficients are $(c,b)$ where $b=w-zc$. Its contribution to the
+cumulative mass at residue $t$ is
+\begin{equation}
+  \ind{z<t}(ct+b).
+  \label{e:mark}
+\end{equation}
+Use a closing mark at $q$ if necessary, with zero atom. A physical atom at
+the row boundary belongs to residue 0 in the next row. A complete row
+has $\sum c=0$, so its total mass is $\sum b$. Internal subtrees only
+store sums of coefficients and extreme keys. Neither coefficient of a
+proper subtree has to be nonnegative. Give marks distinct identifiers and
+order by $(z,\mathrm{id})$. Keep the atom of each mark nonnegative, even
+among ties.
+
+\paragraph{Finding the last affordable coordinate.}
+At each mark evaluate the affine sum of the prefix \emph{including} the
+mark at its own coordinate. These numbers are nondecreasing. Between two
+distinct coordinates the net density is nonnegative. Within a tie, each
+mark adds its nonnegative atom, regardless of the density jumps. A closing
+mark allows a final increasing stretch to be searched in exactly the same
+way. For a target $t$ strictly below total mass, find the first row with
+inclusive total strictly exceeding the target, subtract earlier row mass,
+and do the same within this row. To test the left subtree, add its
+coefficients to those of the scanned prefix and evaluate at its last
+coordinate. Descend left on strict excess and otherwise skip it. This uses
+constant work per level.
+
+Suppose the selected mark is at $v$ and the preceding sum is $P(z)=az+b$.
+If $P(v)>t$ the preceding stretch is increasing with $a>0$ and the cutoff
+is $(t-b)/a$. Otherwise it is $v$. The test is strict so a plateau of
+height $t$ is passed in full. If there is no excess anywhere,
+Lemma~\ref{l:move} uses $Z$. This search is needed for recovery even when
+$t=0$.
+
+\paragraph{Splitting without a negative atom.}
+For a cut at $z$, split the dictionary into $<z$, $=z$, $>z$.
+Let the first and last groups have total slopes $\lambda,\gamma$ and
+let the middle group have total atomic mass $w$. Evaluate the first
+group at $z$ to obtain $v$. If cutting by mass put $e=t-v$, otherwise
+put $e=0$ for a coordinate cut retaining $[0,z)$.
+The search guarantees $0\le e\le w$. Destroy the middle group. To the
+left dictionary add a mark with atom $e$ and jump $-\lambda$ at $z$.
+To the right add a mark with atom $w-e$ and jump $-\gamma$ there.
+These two marks preserve the original sum of jumps and atoms, close the
+two densities, and allocate exactly the desired mass. Omit zero marks and
+release any complete zero-mass row. Each removed identifier is consumed
+only once.
+
+A signed atom as an independent correction can invalidate the search.
+For example, from atoms $5,5$ at $0,2$, split off 2. If the right row
+uses a new atom $-2$ after the old 5 at zero, its inclusive sequence is
+$5,3,8$. A subsequent search for the first excess above 4 can stop at 0
+although the answer is 2. The distinction between signed slopes and
+signed individual atoms is essential.
+
+\subsection{Counting row operations}
+
+Lifting a suffix of the measure by $mq$, $m>0$, requires a split and a
+lazy translation. Even a row cut in two has its translated part strictly
+later than the left part in row order. A deficit at the old right
+endpoint is inserted by a singleton meld. A uniform injection of length
+at most $q$ touches at most two rows.
+
+Write the new origin $R_i=lq+d$ with $0\le d<q$. Split off points
+strictly below it. In each source row $k<l$, split at residue $d$.
+Residues at least $d$ enter row $l$ and pay $(l-k)$ times their mass.
+Smaller residues enter row $l+1$ and pay $(l-k+1)$ times their mass.
+The part below $d$ in row $l$ pays once and enters row $l+1$.
+Meld all arrivals into the two destination rows. Finally cut at $U_i$,
+retaining only the strictly lower side. Release all clipped subtrees.
+The treatment of $d=0$ follows the same half-open convention.
+
+Apart from complete source rows removed in a fold, each period creates or
+visits only constantly many boundary rows and adds only constantly many
+nonempty rows. A fold reinserts at most two rows, independently of its
+number of sources. Telescoping the row count therefore bounds the sum of
+complete source-row visits by $O(n)$. Each visit uses a constant number of
+dictionary operations. Each split or insertion creates only a constant
+number of new marks. Thus even counting discarded identifiers there are
+$N=O(n)$ marks in the entire run. Releasing an entire dictionary costs
+time proportional to its actual size, accounted for below. No loop walks
+through empty rows.
+
+\paragraph{Height costs.}
+AVL join with a separating record descends the taller inner spine to a
+compatible height and repairs on the return. The time is bounded by one
+plus the height difference, and the result has height between the larger
+height and one above it. These bounds follow by induction down the spine,
+since each ancestor receives a child at most one taller than before, so
+one single or double rotation suffices. For an AVL split, rejoin the two
+answers separately on the return path. At each such join the returned
+part has at most the original child height and can exceed its sibling by
+at most one. When the sibling is taller, the difference is bounded by
+the increase of this answer's height. Summing separately over each
+answer gives one tree height. All lazy tags are pushed before changing
+the descendants to which they refer. Standard height balance gives
+logarithmic height since the minimum size at height $h$ grows at least as
+the Fibonacci recurrence. The total outer cost is $O(n\log(2+n))$.
+
+\subsection{Melding arbitrary interleavings}\label{s:meld}
+
+We spell out a binary version of the induced-tree method
+\cite[Secs.~2--3]{kara}. The needed extensions are the signed affine
+summaries, splitting by a cumulative query, and later, a lazy assignment
+of the last clipping period. One global binary search tree $U$ has a
+leaf for every mark identifier ever allocated, ordered by its permanent
+key. Retired leaves can stay in $U$. Each live identifier belongs to at
+most one local dictionary, including temporary ones. For a row take the
+union of root paths to its leaves in $U$, then suppress all unary vertices,
+including a unary root. This compressed tree is the physical dictionary.
+A branch stores its global vertex, child pointers, a parent pointer or
+root handle, and the summaries above. Keep a doubly linked list of the
+copies at each global vertex. A row with $a$ marks has $a-1$ physical
+branches, independent of the size of $U$.
+
+Consider the potential
+\[
+ \Phi=\sum_{\text{dictionaries }S}
+          \bigl|\{\text{vertices of }U\text{ on paths to leaves in }S\}\bigr|.
+\]
+We charge virtual vertices only in the analysis. With $U$ fixed, meld
+two disjoint sets of identifiers by descending simultaneously from its
+root. If one side is empty, return the other side unchanged. At a global
+vertex a compressed subtree either branches exactly there, or lies wholly
+in one child. One representative key and the global separator identify
+that child in the latter case. Descend to both children and suppress unary
+vertices on return. Each call with two nonempty sets visits a different
+virtual vertex that was counted twice and will be counted once.
+Calls with an empty side number at most twice the other calls plus one.
+The actual work is therefore
+$O(1+\Phi_{\mathrm{before}}-\Phi_{\mathrm{after}})$.
+A split by order or mass descends one path, rebuilding only the branches
+on that path. Only this boundary path can now be counted twice. For fixed $U$, a primitive split
+and a new singleton each take and add to the potential at most
+$O(1+\mathrm{height}(U))$. Disposing of tied identifiers and rotating $U$ are charged separately.
+Releasing whole dictionaries decreases the potential.
+A row shift preserves all residue keys and the potential. Splitting
+out an entire equal-key group takes two order splits. Reading its total
+atom uses its two coefficient sums at that key. Releasing the group
+is charged once to the retired leaves and their physical branches.
+
+Allocate new identifiers while the old roots are attached to their
+handles. For a split that needs fresh marks, their keys can be computed
+by a read-only search, reserved first, and then the current roots read
+again. This prevents a rotation from encountering an unattached copy.
+A newly expanded global leaf gains a parent. It adds at most one virtual
+vertex to the dictionary containing the old leaf, with no new physical
+branch there. The new leaf will be charged as a singleton.
+
+\paragraph{Maintaining the global order.}
+We include a balance proof to account for the cost of changing every
+affected copy. Use leaf weights and require both children to have at
+most $4/5$ of the parent's weight. Insert at a leaf and repair bottom
+up. At an imbalance let the lighter child have size $k$. The heavier one,
+say the left, has size exactly $4k+1$, since one leaf was added. Denote
+its sons by $A,B$, using the same symbols for sizes, with $B$ the inner
+son. This child is already balanced. In particular
+\[
+ \min(A,B)\ge (4k+1)/5,\qquad \max(A,B)\le 4(4k+1)/5 .
+\]
+
+If $B\le 5k/2$, rotate $((A,B),k)$ to $(A,(B,k))$.
+The two children in each new pair have size ratio at most $5/2$ in
+either direction. For the root use $A\ge 3k/2+1$,
+$B+k\le7k/2$ and $A/(B+k)\le4(4k+1)/(9k+1)$.
+Otherwise write $B=(P,Q)$ and rotate to $((A,P),(Q,k))$. By integrality,
+$A\le(3k+1)/2$ and $P,Q\ge(5k+1)/10$. Thus
+\[
+ \begin{aligned}
+ A/P&\le (15k+5)/(5k+1)\le10/3,&\quad P/A&\le16/5,\\
+ Q/k&\le (16/25)(4+1/k)\le16/5,&\quad k/Q&<2 .
+ \end{aligned}
+\]
+The two new root children have sizes at least $(4k+1)/5+k/2$ and
+$3k/2$, respectively, both at least $(5k+1)/4$. In either rotation
+each child at a reset vertex has fraction at most $10/13<4/5$.
+The right-heavy case is symmetric.
+
+For a vertex of current size $s$ triggering a rotation, let $u$ leaves
+have been added since its creation or most recent reset.
+Then $(10/13)(s-u)+u>(4/5)s$, whence $u>2s/15$.
+Each insertion adds one credit along its logarithmic ancestor path.
+Rotations strictly below a vertex leave its two leaf groups unchanged.
+A reset can discard unused credits. Consequently the sum of the sizes
+of the rotating subtrees is $O(N\log(2+N))$.
+
+\paragraph{Repairing local copies.}
+A rotation changes only two or three internal vertices of $U$. Mark them
+and scan their copy lists before modifying the lists. For each affected
+dictionary collect only a highest affected branch, identified by the
+absence of a marked global vertex at its compressed parent. There is
+exactly one such branch if the dictionary meets two or more of the
+at most four exterior subtrees. Expand through the marked vertices,
+classify exterior pieces by representative keys, compress the new local
+shape and attach it to the old external parent or handle. The leaf set
+at that attachment has not changed. A dictionary meeting only one
+exterior subtree needs no repair. Pending assignments on changed
+branches are pushed before expansion. Any assignment strictly above
+the attachment remains valid.
+
+Every touched dictionary contains a distinct leaf in the rotating
+subtree. Work and increase of $\Phi$ for a rotation of size $s$ are both
+$O(s)$, including dictionaries whose paths change only at unary vertices.
+The credit bound pays for both. Copy lists are doubly linked, so a
+deleted copy costs constant work to unlink. Summing meld costs against
+potential increases now gives $O(n\log(2+n))$ work. During a traversal
+old branches may be recycled or freed as their replacements are built.
+All local trees together, the global order, outer rows, repair lists,
+recursion stacks and saved cutoffs use $O(n)$ simultaneous records.
+This counts materialized branches. Virtual path occupancy and
+cumulative allocation can both exceed linear size. A single period can trigger many folds
+or a large rotation.
+
+\subsection{Locating grid lines without floor}\label{s:floor}
+It remains to find the rows of $R_i$ and $U_i$. Starting at the previous
+grid line for the same endpoint, locate its new line by doubling and
+descending powers of two times $q$, adjusting once for a negative
+nonmultiple. This takes $O(1+\log(1+|\Delta|/q))$ work for endpoint change
+$\Delta$ and a constant number of real registers, since powers can be
+halved. No table indexed by $m_i$ is needed. Over the feasible prefix,
+$R_i$ has total variation at most $qm_\Sigma$. Positive changes of $U_i$
+are at most $m_iq$, so its total variation is at most $2qm_\Sigma$.
+Indeed $U_0=0$, $U_i\ge0$ on the live prefix and a decrease must
+be paid for by earlier increases. The first failure is tested before
+locating a line. During a fold the
+difference of two row origins divided by $q$ is already integral.
+In recovery locate only the quotient for
+$\min\{\p{x-\tau_i},m_iq\}$, testing equality with the grid line to
+implement the ceiling. Concavity of the logarithm gives the total bound
+\begin{equation}
+ O\bigl(n\log(2+n)+n\log(1+m_\Sigma/n)\bigr).
+ \label{e:general}
+\end{equation}
+With exact unit-cost floor the grid charges are linear. In particular the
+single-batch bound needs no assumption of such an operation.
+
+\subsection{Arithmetic growth}\label{s:bits}
+
+\begin{prop}[Bounded denominators]\label{p:bits}
+For integer data let $S=\sum_{i<n}(p_i+h_i-p_{i+1})$.
+Every mark has integral coefficients $(c,b)$, every positive atom is at
+an integral residue and every residue in lowest terms has denominator at
+most $\max\{1,S\}$. If the input numbers have at most $b_0$ bits each,
+the stored numbers and temporaries require $O(b_0+\log(2+n))$ bits.
+\end{prop}
+\begin{proof}
+At a fixed residue the sum of right densities over all rows is bounded
+by the sum of injected slopes so far. Lifting portions of rows preserves
+this sum, as does a fold. Clipping can only reduce it. Each injection
+covers at most one copy of any residue, with endpoint values taken on
+the same side. Hence genuine one-sided densities are between zero and $S$.
+
+Inductively maintain integral $c,zc,w$ at every mark, with $w>0$
+possible only at an integral $z$. Injections, deficits and coordinate
+cuts are on the integer grid. A mass target remaining after whole rows
+is integral. At an integral cut both sides receive integral masses.
+Inside a positive-density stretch the root of $az+b=t$ satisfies
+$az\in\Z$ with $1\le a\le S$. The two new jump coefficients are
+$\pm a$ and there is no atom. A root coinciding with an old nonintegral
+position has no atom there either. The product of that position with the
+total old jump is integral by induction, so the correction on the
+opposite side also has integral product. The same argument covers an
+existing nonintegral position cut without any positive jump in mass.
+Thus no sum of unrelated denominators is needed in an aggregate.
+
+Each absolute jump is at most $S$ and total mass is at most
+$\sum_i f_i+qS$. Absolute coordinates are bounded by $qm_\Sigma$ on the
+feasible domain. Before clipping, a folded point is strictly below
+$R_i+q$. Here a folded point is one actually moved. A stationary
+point still belongs to the pre-clipping reachable range, whose absolute
+right endpoint is at most $qm_\Sigma$. Row ends and search powers have size $O(q(1+m_\Sigma))$.
+The finite sums $R_i+H_i$ and the first failure test involve at most
+input-sized operands and these aggregate bounds. Any sum of intercepts is bounded in magnitude by total
+mass plus $NqS$. The actual bill is bounded in absolute value by the
+sum of batch bounds times fees and the sum of absolute unit charges
+times feasible quantities. Each bound is polynomial in $n$ and
+$2^{b_0}$. Cross products for a single comparison involve a constant
+number of such factors. Recovery uses grid quantities. These observations
+give the stated bit bound.
+\end{proof}
+
+For rational inputs, multiply lengths by a common denominator $L$,
+let $P$ clear the unit-rate denominators and $F$ the fee denominators,
+and use rates $PFp$ and fees $LPFf$. Thus \emph{all} costs are multiplied
+by $LPF$. The logarithms of $L,P,F$ together are
+bounded by the input bit length $B_{\rm in}$. Proposition~\ref{p:bits}
+applies after scaling and gives $W=O(B_{\rm in}+\log(2+n))$ bits.
+One may use products of denominators to avoid an lcm computation.
+The integer invariant for scaled inputs is also a bound for the online
+implementation using reduced rationals, since this rescaling commutes
+with all cuts. With schoolbook multiplication, division and quadratic-bit
+gcd, $A$ ordered field operations cost $O(AW^2)$ arithmetic bit
+operations and the data occupy $O(nW)$ bits plus representation overhead.
+This estimate charges arithmetic separately from the cost of memory
+addressing on particular machines.
+
+In the supplied bounded-integer implementation $S\le10^9$. Distinct
+residues differ by at least $1/\max\{1,S\}^2$. Thus
+$\fn{2^{60}z}$ computed by integer division is an injective order key,
+since $2^{60}>10^{18}$. It is used in a compressed binary trie with
+coincident marks combined. Its bounded height depends on the input
+contract. The real-field comparison bound above uses the dynamic global
+order, for which a separate exact rational implementation is supplied.

@@ -1,0 +1,319 @@
+\major{The atomic case and weighted scheduling}{Weighted scheduling}\label{s:clock}
+
+The same row operations solve a maximization problem with an additional
+feature. Atoms can carry their history through a split, which lets us
+construct an interval certificate for the terminal answer.
+
+\subsection{From resources to a constrained clock}
+Let $q>0$ be a common expenditure, $I\ge0$ the initial stock,
+$C_i\ge0$ a capacity, $a_i$ a signed deposit and $w_i\ge0$ a reward.
+Choose $x_i\in\{0,1\}$ to maximize $\sum_i w_i x_i$, subject to
+\[
+ b_0=I,\qquad b_i=\min\{C_i,b_{i-1}+a_i\}-qx_i\ge0 .
+\]
+The order of the cap and expenditure matters. Negative optional rewards
+can be replaced by zero. Dropping any such selections from an
+optimum only increases available stock, so one recovers an optimum
+of the original instance. Put
+\[
+ E_i=I+\sum_{j\le i}a_j,\qquad
+ r_i=\max\{0,\max_{j\le i}(E_j-C_j)\},\qquad d_i=E_i .
+\]
+The deficit $T_i=E_i-b_i$ satisfies the equivalent clock recursion
+\begin{equation}
+ T_0=0,\qquad T_i=\max\{T_{i-1},r_i\}+qx_i\le d_i .
+ \label{e:clock}
+\end{equation}
+Indeed $T_i$ never decreases, justifying the running maximum in $r_i$.
+We may also start directly with nondecreasing nonnegative $r_i$ and
+arbitrary $d_i$. The all-zero choice fails first at $r_i>d_i$, proving
+infeasibility at that point. Expanding the recursion gives the equivalent
+constraints
+\begin{equation}
+ \sum_{i=a}^c x_i\le U(a,c)=
+ \min\{c-a+1,\fn{(d_c-r_a)/q}\}\qquad(1\le a\le c\le n).
+ \label{e:cap}
+\end{equation}
+
+For agreeable windows, meaning $d_i$ is also nondecreasing, this is exactly
+weighted throughput maximization on a single machine with nonpreemptive
+jobs of duration $q$. In any schedule the selected jobs of $[a,c]$ must
+fit between $r_a$ and $d_c$. Conversely \eqref{e:clock} schedules the
+selected jobs in input order as early as possible. Touching is allowed.
+It follows in particular that unit sliding labels on a line, of length
+$q$ at sorted anchors $t_i$, correspond to windows $[t_i-q,t_i+q]$ up
+to a common shift \cite[Sec.~5]{poon}. A label must cover its anchor. The latter reference gives
+$O(n^2\log n)$ time and $O(n^2)$ space for the one-dimensional
+weighted unit case in its Lemma~14. Our earlier project already
+obtained the time improvement for that application. Here we provide
+the joint space bound and a certificate.
+
+For falling $d_i$, even a skipped period imposes \eqref{e:clock}.
+The formulation does not describe optional jobs with arbitrary deadlines.
+For a fixed horizon one can tighten the deadlines by suffix minima, since
+$T$ never decreases. This changes the earlier prefix problems. With
+$I=C_i=q=1$, deposits $0,-1$ and unit rewards, the actual optima are
+$1,0$. Future tightening would already return zero after the first step.
+
+\paragraph{Connection to lot sizing.}
+For one-batch production with setup charges alone, let $x_i=1$ denote
+closure. The maximum attainable stock evolves as
+$G_i=\min\{H_i,G_{i-1}+q(1-x_i)-D_i\}$ until failure.
+Set $E_0=H_0=0$, $E_i=\sum_{j\le i}(q-D_j)$,
+$r_i=\max_{0\le j<i}(E_j-H_j)$ and $d_i=E_i$.
+Then $G_i=\min\{H_i,E_i-T_i\}$ by induction using
+\eqref{e:clock}. The release uses \emph{previous} end limits.
+Maximizing saved setup fees gives the optimum by subtraction. Backwards
+minimum predecessors realize a physical plan. Paying permissions never
+undercharges actual usage. This specialization explains the connection
+between the two algorithms. The linear pricing terms of
+\eqref{e:objective} require the richer update of \Sect{s:measure}.
+
+\subsection{An update with atom histories}
+
+\begin{thm}[Signed deposits and certificates]\label{t:atomic}
+For \eqref{e:clock}, all feasible prefix optima, a terminal optimal choice
+and an optimal interval cover of at most $2n$ prices can be computed
+in one forward stream and a backward recovery in $O(n\log(2+n))$ total
+work and $O(n)$ records. Only additions, subtractions, comparisons and
+record operations are needed. The plan and certificate can be checked
+in $O(n)$ ordered field operations without a floor instruction.
+\end{thm}
+
+\begin{proof}
+Write $F(t)$ for the best reward under the extra bound $T_i\le t$, on
+$t\ge r_i$, extended constantly above $d_i$. Maintain
+\begin{equation}
+ F(t)=V-\sum_{(y,z)}zK(y-t), \qquad z>0 ,
+ \label{e:atom}
+\end{equation}
+starting with $V=0$ and no atoms. In addition to position $y$ and mass
+$z$, store birth $a$ and last folding time $c$, initially absent. The
+following steps use unique identifiers even for atoms at the same
+coordinate.
+
+\begin{enumerate}
+\item Delete atoms at $y\le r_i$. Take the rightmost $w_i$ units of
+mass, splitting one boundary atom if necessary, copying its history.
+Supply any shortage by a new atom at $r_i$ born at $i$.
+Raise selected atoms by $q$ and increase $V$ by $w_i$. Save the minimum
+raised coordinate $p_i$, or $+\infty$ if none.
+\item For each $y>d_i$ fold down by $kq$ with $k=K(y-d_i)$.
+Subtract $kz$ from $V$ and assign $c=i$ to the atom. Retire any resulting
+$y\le r_i$. Report $V$.
+\end{enumerate}
+
+The initial deletions leave \eqref{e:atom} unchanged on the new domain.
+Raising a unit at $y$ increases its kernel by $\ind{y>t-q}$. For
+$t<r_i+q$ the constant increase is canceled entirely. Otherwise the gain is
+\[
+ \p{w_i-\sum_{\text{old }y>t-q}z}
+   =\p{w_i+F(t-q)-F(t)}.
+\]
+This is exactly the Bellman improvement, strictly positive first at
+$p_i$ and thereafter. At a tied position any order of the selected mass
+gives the same threshold. For the ceiling operation at $d_i$ use
+$K(y-\min\{t,d_i\})=k+K(y-kq-t)$ when $y>d_i$.
+This proves the invariant for the clipped curve even if the deadline
+falls many rows. Recovery starts at $t=d_n$ for a feasible horizon. Visit
+periods in reverse order, replace $t$ by $\min\{t,d_i\}$ and take the item
+if $t\ge p_i$, subtracting $q$ when taken. Each branch attains its
+Bellman value and returns a valid previous budget.
+
+\paragraph{Prices.}
+At retirement or termination output interval $[a,c]$ with price $z$
+whenever $c$ exists. Conceptually split the whole history proportionally
+when splitting an atom. Thus the eventual descendants participating in
+the raise at $i$ have total mass $w_i$. An atom born at $a$ ends at
+$y=r_a+hq$ with integer $h\ge0$. If it was last folded at $c$, then
+\[
+ h=\fn{(d_c-r_a)/q}+
+       \#\{\text{raises of this descendant after }c\}.
+\]
+The last fold lands at the greatest point of this residue at most $d_c$,
+which is at least $r_a$. Without a fold, $h$ is the total raise count.
+Summing net changes of $V$ over final descendants gives $V=\sum zh$.
+
+For every period top up any coverage deficit to $w_i$ by a singleton
+price. Each raise of a descendant at or before its final fold is already
+covered by the emitted interval. The total required top-ups are at most
+the total mass of raises after the last fold, counting all raises of
+never-folded descendants. Since a singleton costs at most one per unit,
+the total price times interval capacity is at most $V$. Conversely,
+multiplying \eqref{e:cap} by the nonnegative prices and summing bounds
+the reward of every feasible choice. The recovered choice attains $V$,
+forcing equality. At a period either one identifier is split or a
+shortage is born, never both. At most $n$ descendants are emitted and
+at most $n$ top-ups are needed.
+
+\paragraph{Verification.}
+Using prefix counts, an interval containing $t$ selections is tight if
+$t=c-a+1$ or $(t+1)q>d_c-r_a$, given feasibility. Check feasibility of
+the choice, nonnegativity, coverage by a difference array, tightness
+of each positive price, and equality of reward and the sum of prices
+times selected counts. Weak duality proves the terminal claim. This
+linear checker needs multiplication but no floor. It verifies only the
+terminal plan and value, independently of the preceding prefix outputs.
+
+\paragraph{Implementation.}
+Use \Sect{s:meld} with positive atomic weights and a lazy assignment
+of $c$ on folded pieces. Push the assignment before splitting or
+rewiring. The injection, split and suffix lift use constantly many
+boundary rows. For $d_i=lq+d$ relative to a grid, residues at most $d$
+fold to row $l$ and larger residues to row $l-1$. In a source row $k$ the
+multipliers are $k-l$ and $k-l+1$. Apply the fold only to the strictly
+overflowing part. Folded rows disappear apart from at most two targets,
+so the total number of row visits is linear as before. Never merge
+the histories of two coincident leaves.
+
+For possibly enormous release gaps, first retire by comparing to row
+extremes. If no mass remains, reset the grid at $r_i$. Otherwise every
+active coordinate is in $(r_i,r_i+iq]$ because an atom is born at a
+release no greater than $r_i$ and can have been raised at most $i$
+times. Use a live row as anchor. Locate $r_i$ by doubling and subtracting
+multiples of $q$ and locate $d_i$ only if a fold is needed. All distances
+then span at most $i+1$ rows. A table of doubled step sizes allows a
+descending search in $O(\log(2+i))$ additions and comparisons, including
+the adjustment for negative differences. The same bound suffices to
+multiply a mass by its integral fold count via doubling. This gives the
+claimed totals with no dependence on the largest release gap.
+\end{proof}
+
+Atom histories determine the prices in a final scan, including top-ups
+computed from interval coverage. The proof concerns a single clock.
+For agreeable windows on $m$ identical machines the correct raw segment
+capacity is $m\fn{(d_c-r_a)/q}$. Necessity holds on each machine.
+Assigning selected jobs cyclically in their common order gives each
+machine at most the ceiling of the selected segment count divided by
+$m$, so \eqref{e:clock} suffices separately on each.
+The single-machine history argument does not automatically produce
+prices for that larger problem.
+
+\subsection{A parameter for equal-width windows}\label{s:slack}
+
+A full initial bucket of fixed size $C$ and nonnegative replenishments
+give equal-width windows $d_i=r_i+C$. We quantify the gain when almost all
+jobs fit. The lower bound uses presorted releases.
+
+\begin{thm}\label{t:slack}
+Let $C>q$, $B=\fn{C/q}$ and $k=\p{n-B}$. For given ordered equal-width
+windows and nonnegative rewards, the worst-case real computation order
+is $\Theta(n+k\log(1+k))$, even for just the final value and strictly
+increasing releases. The upper bound gives all prefix values and one
+plan, in $O(n)$ space. For $C=q$ the bound is linear.
+\end{thm}
+
+\begin{proof}
+The case $C=q$ is fixed-interval scheduling with compatibility predecessors
+found by one monotone pointer. If $B\ge n$, take all jobs, and if
+$n\le3k$ use Theorem~\ref{t:atomic}. Computing $\min\{n,B\}$ by repeated
+subtraction costs at most linear work.
+
+Otherwise all intervals that can constrain a choice have length
+greater than $B=n-k$. They start among the first $k$ and end among the
+last $k$ positions and contain the complete center $[k+1,n-k]$.
+For a prefix of length $t>B$ an optimum can be chosen to omit at most
+$t-B\le k$ jobs, since any $B$ jobs fit and rewards are nonnegative.
+Among center jobs we can always omit the least expensive ones first.
+Retain only the cheapest $k$ center jobs, fixing the other $f=n-3k$
+jobs as selected. Selection takes linear work by grouping in fives
+and recursing on the medians and at most $7n/10+O(1)$ remaining
+elements, with a fixed tie order.
+
+Preserve releases and reduce width to $C-fq$. There are now $3k$ jobs
+and $B'=2k$. All deleted jobs precede the last $k$ positions, so
+prefix length $t>B$ maps to length $t-f>B'$. Each old interval of length greater than $B$ loses exactly
+$f$ jobs and $f$ units of integer capacity. Conversely every new
+interval longer than $B'$ has retained boundary positions and contains
+all deleted center positions in the old order. Shorter intervals in
+each instance are automatic. Thus for every long prefix the compressed
+answer plus the fixed rewards is exact. For shorter prefixes take all
+jobs directly. Reinsert fixed jobs for recovery. Applying
+Theorem~\ref{t:atomic} to the remaining instance proves the upper bound.
+This compression does not claim a certificate in the reduced time.
+
+For the lower bound let $\beta=\cn{C/q}-1\ge1$,
+$\alpha=C-\beta q\in(0,q]$, $\eta=\alpha/8$ and
+$d=\fn{(n-\beta+1)/5}$. We give the construction for growing $k$,
+so $d=\Theta(k)$. Take $x_i\in[0,\alpha/2]$ and
+$y_j\in(0,\alpha/2]$, $0\le i,j<d$. Use the following groups in order.
+Bits in the last column specify a baseline selection.
+\begin{center}\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Group & Releases & Reward each & Bits\\
+\midrule
+Left $i$ & $iq+x_i,\ iq+x_i+\eta,\ (i+1)q-\eta$ & $i+1$ & $010$\\
+Middle & $dq-j\eta/\beta$ for $j=\beta-1,\ldots,1$ & $d$ & all 1\\
+Right $j$ & $(d+j)q,\ (d+j+1)q+y_j-\alpha$ & $d-j$ & $10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All releases strictly increase. Append independent unit-reward jobs
+with gaps greater than $C$ if needed, subtracting their known value.
+Consider the boundaries before and after jobs. Let $L_i$ be the start
+of left group $i$ and $R_j$ the end of right group $j$. A choice with
+prefix counts $Q$ has reward
+$\sum_i(Q_{R_{\pi(i)}}-Q_{L_i})$ on the groups for any bijection $\pi$,
+since the endpoint intervals have exactly the given coverage counts.
+
+Write $P$ for baseline prefix counts. For a start boundary $a$ put
+$u_a=r_{\rm next}-qP_a$, and for an end boundary $c$ put
+$v_c=d_{\rm prev}-qP_c$. A segment has slack $v_c-u_a$ in time units.
+Directly in the left groups the starts have offsets
+$(x_i,x_i+\eta,-\eta)$ and ends
+$(C+x_i,C-q+x_i+\eta,C-\eta)$. Middle starts are nonpositive
+and their ends at least $q+\alpha-\eta$. Right starts are nonpositive
+and ends $(\alpha,q+y_j)$. Thus $u_a\le\alpha\le v_c$ and the baseline
+is feasible. Between $L_i$ and $R_j$ the extra integer capacity is
+$\ind{x_i\le y_j}$.
+
+
+For a real $t\in[0,\alpha/2]$ mark $L_i$ when $x_i\le t$, every start
+of a third left job, every start of a second right job, and $R_j$ when
+$y_j<t$. Subtract the indicator from $P$ and translate to start at zero.
+The increments are still binary. In a left triple the middle job becomes
+unselected, the first is taken exactly for a marked start and the third
+for an unmarked end. Middle jobs are unchanged. In a right pair the
+first is taken for a marked start and the second for an unmarked end.
+Only a marked start to an unmarked end needs extra capacity. Every such
+start has $u_a\le t$, and the end has $v_c\ge q+t$, either from a
+right terminal with $y_j\ge t$ or from the left and middle bounds.
+The increase in reward is $\#\{x_i\le t\}-\#\{y_j<t\}$.
+
+It follows that the optimum equals the baseline if and only if
+$x_{(j)}>y_{(j)}$ at every rank in increasing order. Sufficiency pairs
+equal ranks in the segment bound. If a rank fails, choosing its $x$
+as $t$ gives a strict improvement. Scale the interval $[0,2d+2]$
+linearly to $[0,\alpha/2]$. Use variables $z_i$ before scaling and
+targets $2j-1/2$, $1\le j\le d$. Require the baseline in two calls,
+with inputs $z_i$ and $2d+2-z_i$. This is equivalent to
+$2j-1/2<z_{(j)}<2j+1/2$ for every one-based rank. There are $d!$
+components. Ben-Or's bound and linear construction costs imply
+$\Omega(k\log(1+k))-O(n)$. On sufficiently separated jobs every
+weight enters the answer, providing $\Omega(n)$ independently. Taking
+the two bounds together proves the result.
+\end{proof}
+
+\subsection{Why logical size and physical size differ}\label{s:space}
+
+Consider a persistent rope storing each positive unit-grid jump of
+the value function as a leaf and each maximal zero run as a single
+length-coded leaf. For $q=n$, $C=n(n-1)+1$, $r_i=i-1$ and $w_i=i$, each
+step moves all preceding unit atoms and adds one. The atom born at $r_i$
+contributes final jumps at $r_i+jq-r_n$ for $1\le j\le n-i+1$ relative
+to $r_n$. No fold or retirement intervenes. The positive runs have
+lengths $n,n-1,\ldots,1$ starting at $1,n+1,\ldots,(n-1)n+1$.
+Each zero-run length $1,\ldots,n-2$ occurs exactly once.
+
+In a leaf-oriented AVL rope the ancestor $h$ edges above a leaf has
+height at most $2h$ by balance. Its unfolded subtree has at most $4^h$
+leaves. Mark zero runs of lengths at most $\lfloor n/2\rfloor$. For
+$0\le h\le\lfloor\log_4(n/4)\rfloor$ an ancestor exists and contains
+no other marked leaf by the separation of these runs. Each such ancestor
+has a unique occurrence since it contains a unique length. Distinct
+marked-leaf and height pairs therefore require distinct live physical
+nodes, even under subtree sharing. This proves an $\Omega(n\log n)$
+live-space example for that particular representation. It imposes no
+lower bound on sparse trees omitting the zero runs or on the problem
+itself.

@@ -1,0 +1,221 @@
+\major{The stock value function as a measure}{Value functions}\label{s:measure}
+Write $C_i(b)$ for the least actual cost to end period $i$ with exactly
+$b$ units, imposing no terminal condition on that prefix. Initially the
+only point is $C_0(0)=0$. The attainable interval is $[0,Z_i]$, where
+\begin{equation}
+ Z_0=0,\qquad Z_i=\min\{H_i,Z_{i-1}+m_iq-D_i\}.
+ \label{e:reach}
+\end{equation}
+A negative right endpoint means infeasibility. Indeed the sum of the old
+stock interval and $[0,m_iq]$ covers a closed interval starting at zero,
+and $D_i$ is nonnegative. Every feasible prefix can end empty.
+The scan stops at the first failure, since a longer solution would
+restrict to a feasible earlier path. Continuing the scalar recurrence
+after failure could give a spurious nonnegative endpoint. For unlimited
+storage omit the first argument of the minimum.
+
+\subsection{Normalization and a least minimizer}
+
+During one period suppress the index, write $Z=Z_{i-1}$, $Z'=Z_i$, and
+put $g(s)=C_{i-1}(s)-p_i s$ on $[0,Z]$. Extend $g$ constantly to negative
+arguments and by $+\infty$ to the right of $Z$. The invariant at entry is
+\begin{enumerate}
+\item $g$ is nondecreasing, left continuous and piecewise affine with
+finitely many pieces on its finite domain.
+\item Its $q$-difference $A(x)=g(x)-g(x-q)$ is nondecreasing for $0\le x\le Z$.
+We extend $A$ by zero for $x<0$ and by $+\infty$ for $x>Z$.
+\end{enumerate}
+The convention for $A$ avoids subtracting two infinite quantities.
+Both properties hold at initialization. Extrema are attained. For a
+fixed vector of batch permissions the constraints at a fixed endpoint
+form a compact polytope, and its bill for those permissions is affine.
+Minimize over the finitely many vectors. A plan can always be charged
+for exactly the permissions used, since fees are nonnegative.
+
+Put $x=D+b$ and define
+\begin{equation}
+ B(x)=\min_{j=0,\ldots,m}\{jf+g(x-jq)\},\qquad
+ 0\le x\le Z+mq .
+ \label{e:bell}
+\end{equation}
+With $j$ permissions the predecessor stock ranges over $[\p{x-jq},\min\{x,Z\}]$. Its cost after subtracting $p_i$ times stock
+is smallest at the left endpoint. An empty interval is represented by
+$+\infty$. Permitting unused batches gives the same optimum because the
+actual batch count is feasible for every plan and overpayment cannot help.
+Thus
+\begin{equation}
+ C_i(b)=p_iD+B(D+b)+(p_i+h_i)b,\qquad 0\le b\le Z'.
+ \label{e:normalize}
+\end{equation}
+
+\begin{lem}[Cutoff]\label{l:cut}
+If $m>0$, let $\tau=\max\{x\in[0,Z]:A(x)\le f\}$. Then the least
+minimizing permission count in \eqref{e:bell} is
+\begin{equation}
+ j(x)=\min\{m,\cn{\p{x-\tau}/q}\}.
+ \label{e:j}
+\end{equation}
+Its actual usage is $j(x)$ batches. For $m=0$ one can use $\tau=Z$.
+With $B$ extended constantly to the left, on its finite nonnegative domain
+\begin{equation}
+ B(x)-B(x-q)=\min\{A(x),f\}+\p{A(x-mq)-f}.
+ \label{e:delta}
+\end{equation}
+\end{lem}
+
+\begin{proof}
+$A(0)=0$ and left continuity give a last affordable point, even if the
+level set at $f$ is a nontrivial plateau. Feasible counts form a suffix
+of the count interval. Within it, the change from $j$ to $j+1$ is
+$f-A(x-jq)$, nondecreasing in $j$. While $x-jq>Z$ it is
+necessary to increase $j$. Once feasible, it is strictly profitable to do
+so exactly while $x-jq>\tau$ and capacity remains. This proves
+\eqref{e:j}, including the cap, since $x-mq\le Z$.
+If $j(x)>0$, $x>(j(x)-1)q$ and production $\min\{x,j(x)q\}$ uses that
+many batches. For $x\le\tau$, both minimizing counts in the difference are
+zero. For $\tau<x\le\tau+mq$, the counts differ by one and the stock
+arguments coincide. For $x>\tau+mq$ both counts equal $m$. The three
+differences are $A(x),f,A(x-mq)$, giving \eqref{e:delta}. For $m=0$ the
+identity is immediate.
+\end{proof}
+
+A finite minimum of the extended candidates in \eqref{e:bell} retains
+monotonicity, left continuity and finite piecewise affinity. By
+\eqref{e:delta} its difference is nondecreasing. Translating by $D$ and
+extending constantly on the left needs a separate argument because
+$B(D+b-q)$ need not equal $B(D)$ for $b<q$. We give the exact update next.
+
+\subsection{Mass, lifting and folding}
+
+For finite $x\in[0,Z]$, $A(x)$ is the mass $\mass{\mu}{x}$ of a
+nonnegative measure on $[0,Z)$. Place an atom of size $A(y+)-A(y)$ at
+each right jump and use the slope as a piecewise constant density between
+jumps. This construction is elementary and also covers $Z=0$. Define
+$K(t)=\cn{\p{t}/q}$. Telescoping in steps of $q$ gives
+\begin{equation}
+ g(x)=g(0)+\int K(x-y)\,d\mu(y) .
+ \label{e:kernel}
+\end{equation}
+Indeed $K(t)-K(t-q)=\ind{t>0}$. In particular a point exactly at $x$ is
+excluded. All integrals here are finite sums of atomic contributions and
+integrals over intervals.
+
+\begin{lem}[One update]\label{l:move}
+Starting with the measure in \eqref{e:kernel}, the following operations
+recover the normalized cost for the next period.
+\begin{enumerate}
+\item For $m>0$ keep the first $f$ units of mass at the left, splitting a
+possible atom. Move all excess right by $mq$. If total mass is smaller
+than $f$, add the deficit at $Z$. Call the result $\nu$. For $m=0$ keep
+$\nu=\mu$.
+\item For each $y$ put $k=K(D-y)$. Add $k$ times the corresponding mass to
+the constant and put that mass at $y+kq-D$. Also add $p_iD$ to the
+constant. Discard the mass at or beyond $Z'$.
+\item When the next price is known, add uniform density
+$a_i=p_i+h_i-p_{i+1}$ on $[0,\min\{q,Z'\})$.
+\end{enumerate}
+The new constant is $C_i(0)$ after step 2. The measure after step 3 encodes
+$C_i(b)-p_{i+1}b$ on $[0,Z']$.
+\end{lem}
+
+\begin{proof}
+For $m>0$, on $[0,Z+mq]$ the retained measure including the deficit has
+cumulative mass $\min\{A(x),f\}$. A deficit first enters strictly past
+$Z$. The shifted measure contributes $\p{A(x-mq)-f}$. Since $B(0)=g(0)$,
+\eqref{e:delta} and \eqref{e:kernel} prove the first step. If there is
+excess, its lower support boundary \emph{before} the move is $\tau$,
+including the end of any plateau at mass $f$. Otherwise use $\tau=Z$.
+
+For the second step use, pointwise for $b\ge0$,
+\[
+ K(D+b-y)=k+K\bigl(b-(y+kq-D)\bigr).
+\]
+For $k=0$ this is direct. For $k>0$, the new coordinate is in $[0,q)$,
+so subtracting $k$ whole steps from the ceiling gives the asserted
+nonnegative remainder. Integration and \eqref{e:normalize} give the
+constant and the new measure before the linear term. Discarded points
+have zero contribution even at $Z'$. Finally the difference of $a_i b$
+with constant left extension is $a_i\min\{b,q\}$. This is precisely the
+cumulative function of the added density. Nonnegativity follows from WW.
+Both entry invariants now hold.
+\end{proof}
+
+\begin{figure}[t]
+\centering\figurefile{update}
+\caption{A mass update with $q=4$, $Z=8$, $m=1$, $f=7/2$, $D=5$ and
+$Z'=4$. Rectangles show unit density. Circles and their labels show atoms.
+The first two moves use absolute coordinates. Only the last line is
+relative to the new origin.}
+\label{fig:update}
+\end{figure}
+
+\paragraph{An example with a fractional cutoff.}
+Figure~\ref{fig:update} is reached from empty stock. With $q=4$ use
+the chronological rows $(D,H,f,p,h,m)$
+\[
+ (0,5,1,0,0,2),\quad (0,8,3,0,1,1),\quad (5,4,7/2,0,0,1).
+\]
+The first two fees create atoms of size 1 at 0 and 2 at 5. The delayed
+tilt adds unit density on $[0,4)$. The first $7/2$ units of mass end at
+$\tau=5/2$. The excess density moves to $[13/2,8)$ and the second atom
+to 9. Folding the retained part to the first available copy at or after
+5 gives a charge of $2+2+3/2=11/2$. In the interval $[5,9)$ the
+density is now one, with a unit atom at 8. The atom at 9 disappears
+because of the right endpoint convention. At zero final stock the least
+optimal production for this step is 4 and predecessor stock is 1.
+Direct substitution gives $B(5)-g(0)=7/2+(1+1)=11/2$.
+The recovered quantities are $(1,0,4)$ and the three prefix bills are
+$0,0,11/2$. Truncating this plan after one period would pay 1,
+although the first prefix costs zero.
+
+\subsection{Streaming and recovery}
+
+\begin{center}
+\begin{minipage}{.97\linewidth}\small
+\hrule\vspace{5pt}
+\smallrow{Algorithm 1}\quad Exact update and recovery in relative stock coordinates
+\par\vspace{4pt}\hrule\vspace{5pt}
+\noindent Initialize $V=Z=0$, $\mu=\varnothing$, an empty trace and no previous rate.\\
+\alg{For each} $(D,H,f,p,h,m)$ \alg{in period order}\\
+\hspace*{1em}$Z'\gets\min\{H,Z+mq-D\}$. If $Z'<0$, stop the forward scan.\\
+\hspace*{1em}If a previous rate $r$ exists, add density $r-p$ on $[0,\min\{q,Z\})$.\\
+\hspace*{1em}$\tau\gets Z$. If $m>0$, perform the following split.\\
+\hspace*{2em}Separate the first $f$ units of $\mu$ from its excess.\\
+\hspace*{2em}If excess exists set $\tau$ to its lower support boundary, then shift it by $mq$.\\
+\hspace*{2em}If mass was short add the missing amount at $Z$.\\
+\hspace*{1em}Append $(D,m,\tau)$ to the trace. Set $V\gets V+pD$.\\
+\hspace*{1em}For mass at $y$, add $K(D-y)$ times that mass to $V$.\\
+\hspace*{1em}Move it to $y+qK(D-y)-D$, retaining only coordinates below $Z'$.\\
+\hspace*{1em}$Z\gets Z'$, $r\gets p+h$. Emit $V$.\\
+\noindent Set $b\gets0$. \alg{For each} $(D,m,\tau)$ \alg{in reverse trace order}\\
+\hspace*{1em}$x\gets D+b$, $j\gets\min\{m,K(x-\tau)\}$,
+ $u\gets\min\{x,jq\}$, $b\gets x-u$. Return $u$ for this period.
+\par\vspace{5pt}\hrule
+\end{minipage}
+\end{center}
+The mass instructions specify simultaneous operations. The next section
+executes them by whole rows and affine pieces. No iteration over real
+stock values is implied.
+
+Store the current constant and measure, the reachable right endpoint and
+the previous $p_i+h_i$. On seeing the next price, inject the delayed
+density once, after the reachability check. Save $(D_i,m_i,\tau_i)$ for
+each feasible period. No previous version of a measure is needed. To
+recover, start with $b=0$ and work backwards. At period $i$ use
+\eqref{e:j} at $x=D_i+b$, output $u_i=\min\{x,j(x)q\}$, and set
+$b=x-u_i$. Lemma~\ref{l:cut} proves both feasibility of the predecessor
+and equality in \eqref{e:normalize}. Induction ends at $C_0(0)$. This
+establishes optimality for the actual bill including the last partial
+batch. Integral demands and $q$ suffice for integral production, with
+arbitrary real costs and even nonintegral inventory limits. Indeed $x$
+and $jq$ remain integral throughout the reverse scan. For such $x$ and
+$q$, replacing $\tau$ by $\fn{\tau}$ also preserves the least nonnegative
+$j$ satisfying $x-jq\le\tau$, hence its truncation at $m$. Separate
+explicit plans for every prefix can have quadratic total output size.
+
+The WW condition matters at the predecessor choice. Let $q=1$ and use
+one batch and zero setup and holding fees in two periods, with
+$(D,H,p)$ equal to $(0,1/2,0)$ and $(1,0,2)$. Producing half a unit early
+costs 1 in total. A rule always choosing the least predecessor for the
+second, mandatory batch pays 2. We do not apply Lemma~\ref{l:cut} when
+the normalized slope condition fails.

@@ -1,0 +1,22 @@
+{
+  "WW_postponement": [
+    3,
+    4
+  ],
+  "counts": {
+    "capped_alternative_available": 21970,
+    "capped_prefix_checks": 24256,
+    "capped_rescues": 727,
+    "feasible_prefixes": 24256,
+    "fixed_alternative_available": 21970,
+    "fixed_prefix_checks": 24256,
+    "fixed_rescues": 727,
+    "infeasible_inputs": 727,
+    "inputs": 6000,
+    "unit_alternative_available": 21970,
+    "unit_prefix_checks": 24256,
+    "unit_rescues": 727
+  },
+  "seed": 20261230,
+  "uniform_rates": 5
+}

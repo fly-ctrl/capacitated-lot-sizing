@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.lake/
+.lean-tmp/
+*.olean
+*.ilean
+*.o
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/lot-sizing.pdf

@@ -1,0 +1,93 @@
+\major{When an extra setup matters}{Batch prices}\label{s:prices}
+
+For general storage, linearly priced batches extend directly to convex
+total batch charges. Suppose the marginal charges
+$P_i(j)-P_i(j-1)$ are nonnegative and nondecreasing. Expand each period
+into its maximal runs of equal marginal price, each with its own
+multiplicity, or one disabled row if $m_i=0$. Within a period all rows
+use its unit price. Only the last row has demand, holding cost and a stock
+limit. The WW inequalities are preserved, with equality inside a period.
+For a fixed total production $u$, filling the cheapest $\cn{u/q}$
+batches in order with at most one partial batch realizes the quoted cost.
+Any splitting among runs must use at least this many batches and cannot
+pay less. Summing production back to each original period therefore
+preserves optimality. With $K$ expanded rows, use \eqref{e:general}
+with $K$ in place of $n$ and the unchanged total multiplicity. Input
+conversion costs must be added for explicit price tables.
+
+A fall in the marginal price has a different effect at general storage.
+The following reduction isolates some simultaneous restrictions.
+Variable-capacity hardness and the role of a separate setup are classical
+\cite{by,ar}. We include the proof to distinguish those mechanisms from
+the common batch-size hypothesis in Theorem~\ref{t:main}.
+
+\begin{thm}[A restricted setup surcharge]\label{t:hard}
+For any fixed integer $\lambda\ge2$, ask whether a real plan satisfying
+\eqref{e:stock} has bill at most a given integer budget, with the
+batch charge below replacing $jf_i$. Use binary integer data, $q=p_i=h_i=1$, positive demands and no storage
+limit. Let $m_i$ and the positive integer batch fees $c_i$ both be
+nonincreasing. Charge
+\[
+ P_i(j)=c_i j+F\ind{j>0}
+\]
+with one common positive integer $F$ satisfying
+$F/c_i\le1/(\lambda-1)$. This problem is weakly NP-complete, also with
+a common storage limit equal to total demand.
+\end{thm}
+
+\begin{proof}
+Take a positive-integer \textsc{Subset Sum} instance
+$a_1\ge\cdots\ge a_n$, $0<T\le\sum a_i$, using the standard
+NP-completeness result \cite{gj}. Sorting takes polynomial time. Keep
+the indices of equal entries distinct. Let
+\[
+ A=\max\{n,a_1\},\quad N=n+1,\quad Q=A+T,\quad
+ (m_1,\ldots,m_N)=(A,a_1,\ldots,a_n).
+\]
+Use $n$ initial demands of 1 and final demand $Q-n>0$. Put
+\[
+ L=(N+1)Q,\qquad F=A(L+1),\qquad C=\lambda F,\qquad
+ c_i=C-\fn{F/m_i}.
+\]
+All encodings have polynomial length and $c_i\ge(\lambda-1)F$.
+The $m_i$ are nonincreasing, so $\fn{F/m_i}$ is nondecreasing
+and $c_i$ is nonincreasing. All stocks are at most $Q$ by the
+empty-endpoint constraint and nonnegative production and demands.
+For any feasible plan, write $j_i=\cn{u_i}$ and $J=\sum_i j_i\ge Q$.
+Its bill is
+\begin{equation}
+ Q+CJ+\sum_{j_i>0}\bigl(F-\fn{F/m_i}j_i\bigr)+\sum_i s_i .
+ \label{e:hard}
+\end{equation}
+Test whether the bill can be at most $(C+1)Q+L$.
+
+If there is a target subset, run the first period and the selected
+periods to their limits. The first period covers all early demands.
+Here $J=Q$, the active remainders in \eqref{e:hard} sum to at most
+$Q$ and holding costs are at most $NQ$, giving the threshold. Conversely
+all remainders are nonnegative. Since $C>L$, $J>Q$ fails. An active
+$j_i<m_i$ also fails, as its remainder is at least
+$F/m_i\ge L+1$. Therefore $J=Q$ and every active period fills its
+permission limit. The first period must be active because its demand
+is positive. The other active limits sum to $T$. In fact the mapping is bijective
+for indexed subsets and budget-feasible production vectors. Each
+$u_i\le j_i$ and $\sum_i u_i=J=Q$, so $u_i=j_i$ term by term.
+Distinct subsets differ in at least one positive-capacity period, and
+the stock sequence is determined by production.
+
+For membership in NP, fix the permission counts of any feasible plan
+and take minimum necessary stocks backwards from zero. The recursion
+$s_{i-1}=\max\{0,D_i+s_i-j_i\}$ gives integer stocks no larger than
+those in the plan. The resulting production is nonnegative, fits each
+permission, and has unchanged total. Actual batch and holding charges
+cannot increase. An integer plan of polynomial encoding length therefore
+suffices. The stocks range from 0 to $Q$, so a direct minimum-cost table
+with all pairs of successive stocks uses $O(N(Q+1)^2)$ arithmetic
+operations on integers of polynomial bit length. This gives the
+pseudo-polynomial upper bound.
+\end{proof}
+
+Thus the three-query result for small warehouses admits a charge pattern
+that can be hard under general storage. The reduction uses large,
+variable multiplicities. It gives no hardness assertion for a fixed
+ratio $H/q$ or a common multiplicity limit.

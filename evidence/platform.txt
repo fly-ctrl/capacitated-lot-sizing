@@ -1,0 +1,6 @@
+Archived measurements, 30 December 2026 UTC
+The machine identifier recorded by these runs is arm64 on macOS 26.5.
+Apple Clang 21.0.0, C++20, -O3 -DNDEBUG, Python 3.14.3.
+The three environment.json files contain the reported platform, build flags,
+seeds and time range. Model-specific CPU branding was unavailable in the
+benchmark processes. There was no CPU pinning or frequency control.

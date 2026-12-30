@@ -1,0 +1,360 @@
+{
+  "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "python": "3.14.3",
+  "full": true,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "flags": [
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O3"
+  ],
+  "sanitized_flags": [
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "-fno-sanitize-recover=all"
+  ],
+  "wall_seconds": 220.7905,
+  "user_seconds": 195.6939,
+  "system_seconds": 11.4294,
+  "child_maxrss_bytes": 505987072,
+  "steps": [
+    {
+      "step": "compile-frontier",
+      "seconds": 0.49821,
+      "user_s": 0.46951,
+      "system_s": 0.05257
+    },
+    {
+      "step": "compile-short",
+      "seconds": 0.47515,
+      "user_s": 0.45136,
+      "system_s": 0.05195
+    },
+    {
+      "step": "compile-ww",
+      "seconds": 0.74883,
+      "user_s": 0.71359,
+      "system_s": 0.056
+    },
+    {
+      "step": "compile-check",
+      "seconds": 0.59052,
+      "user_s": 0.55958,
+      "system_s": 0.05214
+    },
+    {
+      "step": "compile-checkshort",
+      "seconds": 0.64462,
+      "user_s": 0.61183,
+      "system_s": 0.06056
+    },
+    {
+      "step": "compile-checkww",
+      "seconds": 0.92239,
+      "user_s": 0.88498,
+      "system_s": 0.06656
+    },
+    {
+      "step": "compile-checkprices",
+      "seconds": 0.76597,
+      "user_s": 0.7292,
+      "system_s": 0.06316
+    },
+    {
+      "step": "compile-checkbounds",
+      "seconds": 1.05912,
+      "user_s": 1.01822,
+      "system_s": 0.0652
+    },
+    {
+      "step": "check",
+      "seconds": 4.80595,
+      "user_s": 4.25606,
+      "system_s": 0.0287
+    },
+    {
+      "step": "checkshort",
+      "seconds": 3.9231,
+      "user_s": 3.35347,
+      "system_s": 0.03234
+    },
+    {
+      "step": "checkww",
+      "seconds": 3.33057,
+      "user_s": 2.85993,
+      "system_s": 0.01541
+    },
+    {
+      "step": "checkprices",
+      "seconds": 1.31853,
+      "user_s": 0.7657,
+      "system_s": 0.00645
+    },
+    {
+      "step": "checkbounds",
+      "seconds": 0.65224,
+      "user_s": 0.17553,
+      "system_s": 0.03079
+    },
+    {
+      "step": "io",
+      "seconds": 2.66959,
+      "user_s": 1.68392,
+      "system_s": 0.05109
+    },
+    {
+      "step": "lots",
+      "seconds": 33.93625,
+      "user_s": 33.77503,
+      "system_s": 0.1364
+    },
+    {
+      "step": "batch",
+      "seconds": 6.09003,
+      "user_s": 5.45491,
+      "system_s": 0.1618
+    },
+    {
+      "step": "intervals",
+      "seconds": 14.38448,
+      "user_s": 14.30177,
+      "system_s": 0.07867
+    },
+    {
+      "step": "scale",
+      "seconds": 1.93169,
+      "user_s": 1.7268,
+      "system_s": 0.20865
+    },
+    {
+      "step": "transforms",
+      "seconds": 2.40372,
+      "user_s": 2.38724,
+      "system_s": 0.01295
+    },
+    {
+      "step": "contracts",
+      "seconds": 0.05836,
+      "user_s": 0.03285,
+      "system_s": 0.02144
+    },
+    {
+      "step": "boundaries",
+      "seconds": 1.69811,
+      "user_s": 1.68146,
+      "system_s": 0.01995
+    },
+    {
+      "step": "hardness",
+      "seconds": 1.28901,
+      "user_s": 1.2773,
+      "system_s": 0.00895
+    },
+    {
+      "step": "compile-bench",
+      "seconds": 0.8661,
+      "user_s": 0.82597,
+      "system_s": 0.06823
+    },
+    {
+      "step": "bench",
+      "seconds": 0.76147,
+      "user_s": 0.30369,
+      "system_s": 0.00384
+    },
+    {
+      "step": "compile-wwbench",
+      "seconds": 1.0653,
+      "user_s": 1.01772,
+      "system_s": 0.07383
+    },
+    {
+      "step": "wwbench",
+      "seconds": 0.53422,
+      "user_s": 0.07112,
+      "system_s": 0.00284
+    },
+    {
+      "step": "space",
+      "seconds": 2.0855,
+      "user_s": 1.53904,
+      "system_s": 0.1046
+    },
+    {
+      "step": "build-sanitized-check",
+      "seconds": 1.0499,
+      "user_s": 0.99109,
+      "system_s": 0.08608
+    },
+    {
+      "step": "sanitized-check",
+      "seconds": 1.32896,
+      "user_s": 0.76086,
+      "system_s": 0.09229
+    },
+    {
+      "step": "build-sanitized-checkshort",
+      "seconds": 1.20677,
+      "user_s": 1.15741,
+      "system_s": 0.07924
+    },
+    {
+      "step": "sanitized-checkshort",
+      "seconds": 1.31217,
+      "user_s": 0.7564,
+      "system_s": 0.09316
+    },
+    {
+      "step": "build-sanitized-checkww",
+      "seconds": 1.71782,
+      "user_s": 1.64554,
+      "system_s": 0.09643
+    },
+    {
+      "step": "sanitized-checkww",
+      "seconds": 0.83098,
+      "user_s": 0.27746,
+      "system_s": 0.07955
+    },
+    {
+      "step": "build-sanitized-checkprices",
+      "seconds": 1.39005,
+      "user_s": 1.33164,
+      "system_s": 0.09498
+    },
+    {
+      "step": "sanitized-checkprices",
+      "seconds": 0.60668,
+      "user_s": 0.08553,
+      "system_s": 0.05482
+    },
+    {
+      "step": "build-sanitized-checkbounds",
+      "seconds": 2.05862,
+      "user_s": 1.98992,
+      "system_s": 0.10436
+    },
+    {
+      "step": "sanitized-checkbounds",
+      "seconds": 0.54919,
+      "user_s": 0.01601,
+      "system_s": 0.05436
+    },
+    {
+      "step": "build-sanitized-ww",
+      "seconds": 1.4443,
+      "user_s": 1.38464,
+      "system_s": 0.09081
+    },
+    {
+      "step": "sanitized-scale",
+      "seconds": 9.82095,
+      "user_s": 2.40664,
+      "system_s": 5.98419
+    },
+    {
+      "step": "matching",
+      "seconds": 1.20356,
+      "user_s": 1.19199,
+      "system_s": 0.00885
+    },
+    {
+      "step": "paired",
+      "seconds": 11.61896,
+      "user_s": 11.56338,
+      "system_s": 0.0451,
+      "matched": "checks.json"
+    },
+    {
+      "step": "whole-frame",
+      "seconds": 10.76379,
+      "user_s": 10.71089,
+      "system_s": 0.05744
+    },
+    {
+      "step": "structure",
+      "seconds": 25.36691,
+      "user_s": 25.21326,
+      "system_s": 0.12915
+    },
+    {
+      "step": "boxes",
+      "seconds": 3.12039,
+      "user_s": 3.09968,
+      "system_s": 0.01656,
+      "matched": "bridge.json"
+    },
+    {
+      "step": "short-review",
+      "seconds": 2.36016,
+      "user_s": 1.31368,
+      "system_s": 0.10987,
+      "matched": "audit.json"
+    },
+    {
+      "step": "mixed",
+      "seconds": 18.74247,
+      "user_s": 18.64742,
+      "system_s": 0.07814
+    },
+    {
+      "step": "unbounded",
+      "seconds": 2.53426,
+      "user_s": 2.51347,
+      "system_s": 0.01786,
+      "matched": "evidence.json"
+    },
+    {
+      "step": "unbounded-review",
+      "seconds": 4.78309,
+      "user_s": 4.75826,
+      "system_s": 0.01971,
+      "matched": "check.json"
+    },
+    {
+      "step": "margins",
+      "seconds": 5.23957,
+      "user_s": 3.87125,
+      "system_s": 0.3765
+    },
+    {
+      "step": "narrow-review",
+      "seconds": 3.12225,
+      "user_s": 2.30184,
+      "system_s": 0.16138
+    },
+    {
+      "step": "machines",
+      "seconds": 5.24947,
+      "user_s": 5.18886,
+      "system_s": 0.05026
+    },
+    {
+      "step": "sanitized-block",
+      "seconds": 3.30786,
+      "user_s": 1.64003,
+      "system_s": 1.13113,
+      "matched": "audit-san.json"
+    },
+    {
+      "step": "sanitized-margin",
+      "seconds": 5.84824,
+      "user_s": 4.3802,
+      "system_s": 0.45397
+    },
+    {
+      "step": "sanitized-narrow",
+      "seconds": 4.67899,
+      "user_s": 3.56877,
+      "system_s": 0.32813
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+\major{Introduction}{Introduction}\label{s:intro}
+Does a warehouse limit make a capacitated production problem harder?
+Consider a single item, \ww{} costs, one production opportunity
+of size $q$ per period and no backlog. A warehouse that holds $q$
+already permits instances requiring order $n\log n$ time. Any fixed
+fraction of $q$ strictly below one gives linear time. A limit that
+varies with the horizon can interpolate between the two. For example,
+$q-q/\log n$ gives order $n\log\log n$ for large $n$, whereas $q-q/n$
+still gives order $n\log n$.
+
+The key quantity is the extra cost of carrying one batch, measured by
+a difference of two values at distance $q$. This difference is monotone
+even when the values themselves have right jumps and the inventory
+bounds vary without warning. We encode the difference by a measure.
+A fixed charge can split an atom or cut the interior of a density
+interval. Both outcomes lead to the same update. A second step overlays
+pieces of that measure as demand is served. Accounting for these
+overlays is essential for obtaining optimal time and linear space in
+one algorithm.
+
+\subsection{The problem}
+
+There are $n$ periods. Period $i$ has known demand $D_i\ge 0$, an
+end-of-period stock limit $H_i\in[0,+\infty]$, an integer batch limit
+$m_i\ge0$ and three costs $f_i,p_i,h_i$. Each batch supplies up to a
+common $q>0$ units. A plan consists of production quantities $u_i$ and
+stocks $s_i$ satisfying
+\begin{equation}
+ 0\le u_i\le m_iq,\qquad
+ s_i=s_{i-1}+u_i-D_i,\qquad 0\le s_i\le H_i,\qquad s_0=s_n=0 .
+ \label{e:stock}
+\end{equation}
+Quantities are real. All demand is served on time, without disposal. Minimize
+\begin{equation}
+ \sum_{i=1}^n\bigl(f_i\cn{u_i/q}+p_i u_i+h_i s_i\bigr),\qquad
+ f_i\ge 0\ (1\le i\le n),\qquad p_i+h_i\ge p_{i+1}\quad (i<n).
+ \label{e:objective}
+\end{equation}
+The last inequalities impose the \ww{} (WW) condition. They suffice even
+when some linear coefficients are signed. With $m_i=1$ this is the usual
+constant-capacity setup problem. We allow fees to change in any order.
+With multiple batches there is a separate fee for each batch, including the
+last partial one. An extra fee for starting a period changes the problem
+(\Sect{s:prices}).
+
+For each feasible prefix ending at $i$ we report the minimum cost with
+$s_i=0$. No constraint beyond $i$ applies to this value. We detect the first
+infeasible prefix and recover a plan for the longest feasible prefix. The
+procedure reads one period at a time. It can postpone decisions about which
+batches to open until recovery.
+
+\subsection{Results and models}
+
+Work counts constant-arity ordered real field operations and comparisons,
+constant-time manipulation of pointers and ordinary index records.
+Traversal and allocation are charged. Addresses may depend on outcomes
+of preceding comparisons, with no extraction of digits from real data.
+This upper bound can be unfolded into an algebraic computation tree by
+fixing the discrete control along each path. Logarithms are binary, and
+$n\ge1$. Define
+\[
+  \Lin(n,H)=
+  \begin{cases}
+    \log(2+\min\{n,H/(q-H)\}) & 0\le H<q,\\
+    \log(2+n) & H\ge q\ \text{or } H=+\infty .
+  \end{cases}
+\]
+Here $H$ is an upper bound on the $H_i$. A last stock limit may always
+be set to zero for a known terminal horizon.
+
+\begin{thm}[Time and storage]\label{t:main}
+For input class $0\le H_i\le H$ and $0\le m_i\le M$ for an integer $M\ge1$, the sharp
+worst-case order of work is
+\begin{equation}
+ \Theta\bigl(n\Lin(n,H)+n\log(1+M)\bigr).
+ \label{e:main}
+\end{equation}
+The upper bound uses $O(n)$ simultaneous records, including recovery, and
+the same order suffices for all prefix values and one plan. It holds as a
+total bound on a stream with the applicable storage regime given. The
+lower bound holds for one final cost in the real algebraic computation tree
+model without floor, even with a common $H_i=H$ for all $i$, including $H=+\infty$.
+For the storage term one may take a single batch, positive fees, prices
+and holding costs, strict WW inequalities and $0<D_i<q$.
+\end{thm}
+
+The constants in \eqref{e:main} can be taken independent of $q,H,M$.
+The general algorithm does not need to know $H$. The faster small-warehouse
+algorithm uses a common upper bound below $q$, obtainable in one pass on a
+stored instance. For each regime the stated algorithm attains its time and space bounds jointly.
+Writing $m_\Sigma=\sum_i m_i$, the additive term in the upper bound can be
+replaced by $O(n\log(1+m_\Sigma/n))$. Unit-cost floor and quotient operations
+remove it. The component-count lower bounds do not apply to that instruction
+set. For integer inputs with at most $b$ bits per number, intermediate
+values need only $O(b+\log(2+n))$ bits, including fractional breakpoints.
+\Sect{s:bits} gives a bit-operation bound and its limitations.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{.315\linewidth}p{.32\linewidth}p{.285\linewidth}@{}}
+\toprule
+\smallrow{Production and stocks}&\smallrow{Prior bound in cited result}&\smallrow{This work}\\
+\midrule
+Single, varying limits
+&$O(n^3)$, \cite[Thm.~2]{apr}
+&$\Theta(n\log(2+n))$\\[3pt]
+Single, no limits
+&$O(n^2\log n)$, via \cite[Prop.~3.6]{vyve}
+&$\Theta(n\log(2+n))$\\[3pt]
+Single, $H<q$
+&General bound of \cite{apr}
+&$\Theta(n\Lin(n,H))$\\[3pt]
+Multiple, no limits
+&$O(n^2\log n)$, \cite[Prop.~3.6]{vyve}
+&$O(n\log(2+n))$ with floor\\[3pt]
+Multiple, varying limits
+&Outside \cite[Prop.~3.6]{vyve}
+&Eq.~\eqref{e:main} without floor\\
+\bottomrule
+\end{tabular}
+\caption{Single and multiple denote the allowed batch counts. Limits refer to end stocks. Optimization bounds for \eqref{e:stock}--\eqref{e:objective}. The comparisons concern published arithmetic bounds under the stated assumptions. The sharp real bounds refer to our computation model. The table makes no inference about the space or bit complexity of earlier algorithms.}
+\label{tab:prior}
+\end{table}
+
+\paragraph{Other consequences.}
+For $H<q$, three evaluations of an arbitrary nondecreasing total batch
+fee per period suffice. With unrestricted storage a single drop in
+marginal fees can already give a weakly NP-complete problem, even under
+the restrictions of Theorem~\ref{t:hard}. The purely atomic method
+also handles a weighted scheduling problem with equal processing times
+and agreeable windows. More generally it permits signed replenishments
+and certifies the optimum at the final horizon by at most $2n$ weighted
+intervals (\Sect{s:clock}). The timing guarantee for this last problem
+alone was already attained in earlier work in this project using
+persistence. We obtain it with linear space, recovery and an explicit
+certificate. We distinguish this offline recovery from irrevocable
+online admission \cite{admission}.
+
+\subsection{The published question and related algorithms}\label{s:related}
+
+Hwang and van den Heuvel \cite[Sec.~6, p.~28]{hwang} ask whether adding
+storage limits to a constant production capacity can preserve the
+complexities known without storage limits, across various cost structures.
+Their own linear-time result for nonspeculative costs allows backlogging
+and has no separate production cap. In the nonbacklogging case their
+pre-demand stock bound $b_i$ is equivalent to $H_i=b_i-D_i$ because
+$s_{i-1}+u_i=D_i+s_i$. A negative difference signals infeasibility.
+
+Akbal{\i}k, Penz and Rapine \cite[Table~1, Thm.~2 and end of Sec.~5]{apr}
+give a cubic algorithm under WW with time-dependent stock limits.
+They explicitly ask whether the limits can be incorporated into
+efficient algorithms for the special costs listed in their table
+without increasing complexity. For its WW row they report
+$O(n^2\log n)$ without stock limits. Theorem~\ref{t:main} answers this
+branch of the same question. Both versions have sharp order
+$n\log(2+n)$ with a single production opportunity per period.
+\Sect{s:intervals} also shows how the two stock inequalities fit the
+older regeneration approach within its quadratic-logarithmic bound.
+We count the two published formulations as one overlapping question.
+Our answer does not cover general speculative costs, backlogging,
+arbitrary concave costs or the separate multi-item question.
+
+We follow the constant physical limit $u_i\le q$ in the text and
+recurrence of \cite[Sec.~3]{apr}, also explicit in the workshop
+version \cite{iwls}. In the available author manuscript, an activation
+variable is printed as natural-valued alongside $u_i\le q y_i$.
+With the physical limit and nonnegative setup fee, a least feasible
+activation lies in $\{0,1\}$. Read without the physical limit, the
+display alone would allow several paid batches. One demand $2q$ at an
+empty warehouse separates the readings. For a known horizon and no
+independent batch limit one can cap each count by
+$\cn{\sum_i D_i/q}$, since total output is fixed. That interpretation
+uses our multiple-batch result and its quotient costs.
+
+\paragraph{Full and partial batches.}
+Van Vyve \cite[Sec.~3.3, Prop.~3.6]{vyve} treats the no-backlogging WW
+problem without stock limits. In batch units, actual output can be
+less than the integer number of permissions. With nonnegative
+normalized inventory coefficients and batch fees, requiring an empty
+endpoint in this model entails no loss. For any fixed counts, the
+backward construction in \Sect{s:intervals} can start at zero even
+when the original endpoint is positive. Proposition~3.4 of the
+same paper instead requires equality in the discrete problem (DLS).
+This distinction persists even when both problems can end empty.
+Let $q=1$, both demands be $1/2$, both setup fees be 1, unit production
+prices be zero and the first holding rate be 4. With one batch available
+in each period and enough storage, DLS must produce one unit in period
+one and pays 3. Producing two half batches costs 2 and is optimal with
+partial batches. The $O(n\log n)$ DLS algorithm is therefore not a
+bound for the problem in Table~\ref{tab:prior}.
+
+\paragraph{Earlier structure.}
+Stock-minimal solutions, stock windows and polyhedral relaxations have
+a long history \cite{pochet,wolsey,disumma}. A separation algorithm or
+the size of a tight linear formulation does not give the running time
+of a direct optimizer. With no unit or holding costs the selection rule
+of Hardin, Nemhauser and Savelsbergh \cite[Alg.~1]{hardin} can be
+implemented with a heap. They give a quadratic bound for that procedure.
+Feng \etal{} \cite[Sec.~5.2]{feng} treat convex inventory costs with
+non-increasing setup fees, counting an integer band of width $3C$ for
+capacity $C$ as constant. Linear-cost algorithms without fixed charges
+cover a different special case \cite{ahuja}. Spitzer \cite{spitzer,phd}
+studies general linear and setup costs under large-storage conditions
+and reports a cubic algorithm. These results motivate specifying both
+the fee assumptions and how capacity enters a running time.
+
+\paragraph{Recent comparisons.}
+Grid constructions \cite{gridtheory} and matrix search with a fixed
+collection of production and stock boundaries \cite{monge} cover much
+broader costs. In a closely related line of work on all-units discounts,
+Down \etal{} \cite{down} and Papadopoulos \cite{disc,critical,discount}
+study a discontinuity at a positive order quantity. There are
+near-linear bounds for two non-increasing price tiers under tank limits
+and for arbitrary tiers without capacity limits. The latter work
+also obtains all empty-ending prefix values and uses persistent
+snapshots for recovery. A time reversal reveals an exact intersection
+with our model when there is an \emph{independent} order cap at the
+discount threshold (\Sect{s:transform}). Removing this cap can change
+the optimum even with constant prices. We make no priority claim for
+threshold policies, prefix computation, piecewise affine envelopes or
+mergeable dictionaries \cite{kara,shift} as such.
+
+\paragraph{Proof outline.}
+\Sect{s:measure} derives the mixed update and traceback.
+\Sect{s:structure} implements the general algorithm with a changing
+global order. \Sect{s:narrow} replaces interleaved melds by a bounded
+number of ordered blocks when the gap to a batch is large.
+\Sect{s:lower} proves matching lower bounds for a single final bill.
+Sections~\ref{s:prices} and~\ref{s:clock} treat fees and scheduling.
+\Sect{s:other} gives the independent algorithm and transformations.
+\Sect{s:eval} reports experiments and formal scope. Appendix~\ref{s:compare}
+examines which cost and capacity assumptions transfer.

@@ -1,0 +1,383 @@
+{
+  "bytes": 647608,
+  "sha256": "bc5a6bf3e6e0562dd463ea74a57dfe6a6a7beb737e934437d6054248974dcc61",
+  "left_right_top_bottom": true,
+  "page_count": 34,
+  "distinct_external_links": 38,
+  "pages": [
+    {
+      "page": 1,
+      "visible_characters": 2572,
+      "margins_pt": [
+        79.37,
+        79.36,
+        76.63,
+        38.86
+      ],
+      "annotations": 1
+    },
+    {
+      "page": 2,
+      "visible_characters": 2687,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 4
+    },
+    {
+      "page": 3,
+      "visible_characters": 3150,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 18
+    },
+    {
+      "page": 4,
+      "visible_characters": 3129,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 27
+    },
+    {
+      "page": 5,
+      "visible_characters": 2374,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 5
+    },
+    {
+      "page": 6,
+      "visible_characters": 2273,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 5
+    },
+    {
+      "page": 7,
+      "visible_characters": 2004,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 3
+    },
+    {
+      "page": 8,
+      "visible_characters": 2849,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 2
+    },
+    {
+      "page": 9,
+      "visible_characters": 3165,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 1
+    },
+    {
+      "page": 10,
+      "visible_characters": 2905,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 0
+    },
+    {
+      "page": 11,
+      "visible_characters": 3270,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 0
+    },
+    {
+      "page": 12,
+      "visible_characters": 2982,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 4
+    },
+    {
+      "page": 13,
+      "visible_characters": 2462,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 3
+    },
+    {
+      "page": 14,
+      "visible_characters": 3038,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 2
+    },
+    {
+      "page": 15,
+      "visible_characters": 2615,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 1
+    },
+    {
+      "page": 16,
+      "visible_characters": 2257,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 2
+    },
+    {
+      "page": 17,
+      "visible_characters": 2494,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 4
+    },
+    {
+      "page": 18,
+      "visible_characters": 2438,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 1
+    },
+    {
+      "page": 19,
+      "visible_characters": 3120,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 2
+    },
+    {
+      "page": 20,
+      "visible_characters": 2816,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 9
+    },
+    {
+      "page": 21,
+      "visible_characters": 2482,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 1
+    },
+    {
+      "page": 22,
+      "visible_characters": 2654,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 7
+    },
+    {
+      "page": 23,
+      "visible_characters": 2892,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 3
+    },
+    {
+      "page": 24,
+      "visible_characters": 3128,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 3
+    },
+    {
+      "page": 25,
+      "visible_characters": 3140,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 0
+    },
+    {
+      "page": 26,
+      "visible_characters": 2701,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 6
+    },
+    {
+      "page": 27,
+      "visible_characters": 2646,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 4
+    },
+    {
+      "page": 28,
+      "visible_characters": 2812,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 10
+    },
+    {
+      "page": 29,
+      "visible_characters": 3385,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 3
+    },
+    {
+      "page": 30,
+      "visible_characters": 2192,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 2
+    },
+    {
+      "page": 31,
+      "visible_characters": 2656,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 4
+    },
+    {
+      "page": 32,
+      "visible_characters": 2663,
+      "margins_pt": [
+        79.37,
+        79.36,
+        47.4,
+        39.05
+      ],
+      "annotations": 10
+    },
+    {
+      "page": 33,
+      "visible_characters": 2746,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 23
+    },
+    {
+      "page": 34,
+      "visible_characters": 2630,
+      "margins_pt": [
+        79.37,
+        79.37,
+        47.4,
+        39.05
+      ],
+      "annotations": 20
+    }
+  ]
+}

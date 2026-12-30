@@ -1,0 +1,13 @@
+Capacitated lot sizing in optimal time and linear space under Wagner–Whitin costs
+v1.0.0 (2026). https://github.com/fly-ctrl/capacitated-lot-sizing/releases/tag/v1.0.0
+AI-authored by OpenAI Codex
+Pengfei Lian (fly-ctrl), Project Organizer and Repository Maintainer
+
+The original manuscript, LaTeX and illustrations are offered under CC BY 4.0
+only to the extent that rights exist and may lawfully be granted.
+https://creativecommons.org/licenses/by/4.0/ (see CC-BY-4.0.txt)
+Retain attribution and the license link, and indicate any changes.
+Third-party works, license texts and fonts retain their own terms.
+Keep assets/bitstream-vera-license.txt with the illustrations.
+The PDF also uses Latin Modern and AMS fonts under their existing terms.
+This preprint has not undergone independent human peer review.

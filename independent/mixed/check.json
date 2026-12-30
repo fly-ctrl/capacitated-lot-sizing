@@ -1,0 +1,80 @@
+{
+  "integer_seed": 42,
+  "seed": 215070993,
+  "status": "pass",
+  "stress": [
+    {
+      "folds": 128,
+      "intersections": 8879,
+      "marks_before_fold": 407,
+      "melds": 1020,
+      "periods": 129,
+      "repaired_copies": 514,
+      "reserved_ids": 767,
+      "rotation_volume": 10819,
+      "rotations": 709,
+      "terminal_cost": "8276593092"
+    },
+    {
+      "folds": 256,
+      "intersections": 19798,
+      "marks_before_fold": 815,
+      "melds": 2044,
+      "periods": 257,
+      "repaired_copies": 1034,
+      "reserved_ids": 1535,
+      "rotation_volume": 25652,
+      "rotations": 1462,
+      "terminal_cost": "32938110127"
+    },
+    {
+      "folds": 512,
+      "intersections": 43760,
+      "marks_before_fold": 1632,
+      "melds": 4092,
+      "periods": 513,
+      "repaired_copies": 2059,
+      "reserved_ids": 3071,
+      "rotation_volume": 58106,
+      "rotations": 2976,
+      "terminal_cost": "131412916017"
+    },
+    {
+      "folds": 1024,
+      "intersections": 96084,
+      "marks_before_fold": 3269,
+      "melds": 8188,
+      "periods": 1025,
+      "repaired_copies": 4153,
+      "reserved_ids": 6143,
+      "rotation_volume": 132094,
+      "rotations": 6039,
+      "terminal_cost": "524972615086"
+    }
+  ],
+  "tests": {
+    "audited_live_marks": 51897,
+    "audited_states": 10548,
+    "collapsed_tie_groups": 61049,
+    "double_rotations": 48769,
+    "exhaustive_streams": 12288,
+    "huge_batch_bits": 4097,
+    "integer_random": 10000,
+    "invalid_rejections": 5,
+    "lattice_instances": 22288,
+    "near_collision_cases": 2,
+    "off_length_grid_cutoffs": 2432,
+    "prefix_values": 152408,
+    "rational_random": 640,
+    "rational_terminal_probes": 1771,
+    "repaired_copies": 124666,
+    "single_rotations": 211946,
+    "stock_values": 52650,
+    "strict_density_searches": 42021,
+    "tie_split_roundtrips": 720,
+    "verified_prefix_plans": 10540,
+    "verified_terminal_plans": 22931,
+    "vertex_instances": 643,
+    "whole_or_boundary_folds": 163648
+  }
+}

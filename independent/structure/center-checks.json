@@ -1,0 +1,15 @@
+{
+  "certified_inputs": 10092,
+  "deliberate_oversized": 135,
+  "direct_prefixes": 98523,
+  "input_events": 393695,
+  "integer_cases": 1200,
+  "irrational_cases": 135,
+  "large_no_dp": 8,
+  "lifted_certificates": 1766,
+  "multiple_stages": 3943,
+  "retained_inputs_with_replay": 366785,
+  "selector_checks": 1024,
+  "starts": 13223,
+  "zero_supply_six": 8748
+}
